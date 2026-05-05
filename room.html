@@ -1,0 +1,1176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Room Layout Explorer 2076</title>
+  <style>
+    @view-transition {
+      navigation: auto;
+    }
+
+    :root {
+      --bg: #0b0c10;
+      --panel: rgba(255, 255, 255, 0.06);
+      --line: rgba(255, 255, 255, 0.14);
+      --text: #f5f5f7;
+      --muted: rgba(245, 245, 247, 0.55);
+      --cyan: #64d2ff;
+      --blur: saturate(180%) blur(28px);
+      --blur-heavy: saturate(200%) blur(40px);
+      --radius: 20px;
+      --bp-paper: #f0eeea;
+      --bp-paper-deep: #e4e1db;
+      --bp-ink: #2c2c2c;
+      --bp-ink-dim: rgba(44, 44, 44, 0.68);
+      --bp-grid: rgba(44, 44, 44, 0.09);
+      --bp-grid-major: rgba(44, 44, 44, 0.14);
+      --bp-grid-fine: rgba(44, 44, 44, 0.08);
+      --bp-grid-major-stroke: rgba(44, 44, 44, 0.14);
+      --hero-filter: saturate(1.05) contrast(1.02) brightness(0.92);
+      --hero-glow: 0 0 40px rgba(166, 124, 82, 0.18);
+      /* Header morph after room pick — green “committed” read; index/dashboard stay blue */
+      --end-morph-roof-a: rgba(120, 235, 170, 0.58);
+      --end-morph-roof-b: rgba(35, 105, 62, 0.28);
+      --end-morph-edge: rgba(160, 248, 200, 0.52);
+      --end-morph-edge-soft: rgba(130, 220, 170, 0.42);
+      --end-morph-wall-a: rgba(55, 145, 95, 0.42);
+      --end-morph-wall-b: rgba(18, 42, 28, 0.5);
+      --end-morph-wing-a: rgba(75, 195, 130, 0.32);
+      --end-morph-wing-b: rgba(28, 72, 48, 0.42);
+      --end-morph-door-a: rgba(18, 42, 30, 0.92);
+      --end-morph-door-b: rgba(8, 22, 16, 0.96);
+      --end-morph-door-edge: rgba(100, 215, 150, 0.42);
+      --end-morph-window-fill: rgba(170, 245, 200, 0.18);
+      --end-morph-window-edge: rgba(140, 235, 175, 0.48);
+      --end-morph-window-inner: rgba(70, 200, 125, 0.36);
+      --end-morph-chim-a: rgba(140, 175, 150, 0.45);
+      --end-morph-chim-b: rgba(40, 72, 52, 0.55);
+      --end-morph-chim-edge: rgba(170, 230, 190, 0.42);
+      --end-morph-aura: rgba(60, 190, 110, 0.24);
+      --end-morph-pulse-soft: rgba(80, 210, 130, 0.2);
+      --end-morph-pulse-strong: rgba(80, 210, 130, 0.42);
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(120% 80% at 50% -10%, rgba(100, 210, 255, 0.1), transparent 50%),
+        radial-gradient(80% 60% at 100% 40%, rgba(191, 90, 242, 0.06), transparent 45%),
+        linear-gradient(180deg, #12131a 0%, #0b0c10 100%);
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding:
+        max(14px, env(safe-area-inset-top))
+        max(12px, env(safe-area-inset-right))
+        max(18px, env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left));
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: clamp(14px, 3vw, var(--radius));
+      padding: clamp(14px, 4vw, 20px);
+      backdrop-filter: var(--blur-heavy);
+      -webkit-backdrop-filter: var(--blur-heavy);
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.35) inset,
+        0 24px 80px rgba(0, 0, 0, 0.45);
+    }
+
+    @keyframes blockRise {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .page .top {
+        animation: blockRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+      }
+
+      .page .hero {
+        animation: blockRise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+      }
+
+      .page .room-tuning {
+        animation: blockRise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
+      }
+
+      .layout-card:nth-child(1) {
+        animation: blockRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+      }
+
+      .layout-card:nth-child(2) {
+        animation: blockRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.36s both;
+      }
+
+      .layout-card:nth-child(3) {
+        animation: blockRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.42s both;
+      }
+
+      .layout-card:nth-child(4) {
+        animation: blockRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.48s both;
+      }
+
+      .layout-card:nth-child(n + 5) {
+        animation: blockRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.52s both;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .page .top,
+      .page .hero,
+      .page .room-tuning,
+      .layout-card {
+        animation: none;
+      }
+    }
+
+    .top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 12px 16px;
+      margin-bottom: 14px;
+    }
+
+    .top__brand {
+      justify-self: start;
+      min-width: 0;
+    }
+
+    .room-end-house {
+      justify-self: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 50px;
+      pointer-events: none;
+    }
+
+    .room-end-house .morph-house {
+      position: relative;
+      width: 148px;
+      height: 124px;
+      transform: scale(0.36);
+      transform-origin: center center;
+      transform-style: preserve-3d;
+      filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.4));
+    }
+
+    .room-end-house .mh-part {
+      position: absolute;
+      box-sizing: border-box;
+    }
+
+    .room-end-house .mh-roof {
+      left: 50%;
+      top: 0;
+      width: 148px;
+      height: 52px;
+      margin-left: -74px;
+      clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+      background: linear-gradient(165deg, var(--end-morph-roof-a), var(--end-morph-roof-b));
+      border: 1px solid var(--end-morph-edge);
+      box-shadow: 0 0 20px var(--end-morph-aura);
+      transform-origin: 50% 100%;
+    }
+
+    .room-end-house .mh-wall {
+      left: 50%;
+      top: 50px;
+      width: 100px;
+      height: 74px;
+      margin-left: -50px;
+      border-radius: 4px 4px 8px 8px;
+      background: linear-gradient(180deg, var(--end-morph-wall-a), var(--end-morph-wall-b));
+      border: 1px solid var(--end-morph-edge-soft);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 12px 28px rgba(0, 0, 0, 0.35);
+      transform-origin: 50% 100%;
+    }
+
+    .room-end-house .mh-wing-l {
+      left: 0;
+      top: 62px;
+      width: 28px;
+      height: 52px;
+      border-radius: 4px 0 0 6px;
+      background: linear-gradient(90deg, var(--end-morph-wing-a), var(--end-morph-wing-b));
+      border: 1px solid var(--end-morph-edge-soft);
+      transform-origin: 100% 50%;
+    }
+
+    .room-end-house .mh-wing-r {
+      right: 0;
+      top: 62px;
+      width: 28px;
+      height: 52px;
+      border-radius: 0 4px 6px 0;
+      background: linear-gradient(270deg, var(--end-morph-wing-a), var(--end-morph-wing-b));
+      border: 1px solid var(--end-morph-edge-soft);
+      transform-origin: 0 50%;
+    }
+
+    .room-end-house .mh-door {
+      left: 50%;
+      bottom: 10px;
+      width: 22px;
+      height: 34px;
+      margin-left: -11px;
+      border-radius: 3px 3px 2px 2px;
+      background: linear-gradient(180deg, var(--end-morph-door-a), var(--end-morph-door-b));
+      border: 1px solid var(--end-morph-door-edge);
+      box-shadow: 0 0 12px var(--end-morph-aura);
+    }
+
+    .room-end-house .mh-window {
+      top: 64px;
+      width: 16px;
+      height: 14px;
+      border-radius: 2px;
+      background: var(--end-morph-window-fill);
+      border: 1px solid var(--end-morph-window-edge);
+      box-shadow: inset 0 0 10px var(--end-morph-window-inner);
+    }
+
+    .room-end-house .mh-window--a {
+      left: 50%;
+      margin-left: -38px;
+    }
+
+    .room-end-house .mh-window--b {
+      left: 50%;
+      margin-left: 22px;
+    }
+
+    .room-end-house .mh-chimney {
+      right: 18px;
+      top: 18px;
+      width: 14px;
+      height: 28px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, var(--end-morph-chim-a), var(--end-morph-chim-b));
+      border: 1px solid var(--end-morph-chim-edge);
+    }
+
+    @keyframes roomEndHousePulse {
+      0%,
+      100% {
+        filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.4)) drop-shadow(0 0 6px var(--end-morph-pulse-soft));
+      }
+
+      50% {
+        filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.4)) drop-shadow(0 0 14px var(--end-morph-pulse-strong));
+      }
+    }
+
+    .room-end-house .morph-house--endscreen {
+      animation: roomEndHousePulse 4s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .room-end-house .morph-house--endscreen {
+        animation: none;
+      }
+    }
+
+    .top .back {
+      justify-self: end;
+    }
+
+    @media (max-width: 640px) {
+      .top {
+        grid-template-columns: 1fr auto;
+        grid-template-rows: auto auto;
+      }
+
+      .top__brand {
+        grid-column: 1;
+        grid-row: 1;
+      }
+
+      .room-end-house {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: start;
+      }
+
+      .top .back {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-self: stretch;
+        text-align: center;
+      }
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(0.88rem, 3.6vw, 1rem);
+      line-height: 1.3;
+    }
+
+    .sub {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: clamp(0.72rem, 3.2vw, 0.8rem);
+      line-height: 1.35;
+    }
+
+    .back {
+      color: var(--text);
+      text-decoration: none;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.78rem;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset;
+    }
+
+    .hero {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      padding: 12px;
+      margin-bottom: 16px;
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.35) inset,
+        var(--hero-glow);
+      transition: box-shadow 0.45s ease;
+    }
+
+    .hero--confirmable {
+      position: relative;
+    }
+
+    .hero--confirmable img {
+      width: 100%;
+      max-height: min(420px, 62vh);
+      max-height: min(420px, 62dvh);
+      object-fit: cover;
+      border-radius: 12px;
+      display: block;
+      view-transition-name: room-hero;
+      filter: var(--hero-filter);
+      transition:
+        filter 0.45s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+      cursor: pointer;
+    }
+
+    .hero--confirmable img:hover {
+      box-shadow: 0 0 0 1px rgba(100, 210, 255, 0.35), 0 8px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .hero--confirmable img:focus {
+      outline: none;
+    }
+
+    .hero--confirmable img:focus-visible {
+      box-shadow: 0 0 0 2px rgba(100, 210, 255, 0.75), 0 8px 28px rgba(0, 0, 0, 0.4);
+    }
+
+    .hero-hint {
+      margin: 10px 0 0;
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .room-tuning {
+      margin-bottom: 18px;
+      padding: 14px 16px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(0, 0, 0, 0.22);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.28) inset;
+    }
+
+    .room-tuning > header {
+      margin-bottom: 12px;
+    }
+
+    .room-tuning h2 {
+      margin: 0;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .room-tuning .lead {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.75rem;
+      line-height: 1.4;
+    }
+
+    .tuning-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .tuning-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tuning-card {
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 10px 12px 12px;
+    }
+
+    .tuning-card h3 {
+      margin: 0 0 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(245, 245, 247, 0.9);
+    }
+
+    .tuning-card .hint {
+      margin: 0 0 10px;
+      font-size: 0.68rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.06);
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .pill:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .pill.active {
+      color: #fff;
+      border-color: rgba(10, 132, 255, 0.55);
+      background: rgba(10, 132, 255, 0.18);
+      box-shadow: 0 0 18px rgba(10, 132, 255, 0.22);
+    }
+
+    .pill:focus-visible {
+      outline: 2px solid rgba(10, 132, 255, 0.9);
+      outline-offset: 2px;
+    }
+
+    .hero-title {
+      margin: 10px 0 0;
+      font-size: 0.88rem;
+      color: var(--text);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .layout-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      padding: 10px 10px 12px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, background 0.2s ease;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset;
+    }
+
+    .layout-card:hover {
+      border-color: rgba(255, 255, 255, 0.34);
+      background: rgba(255, 255, 255, 0.12);
+      transform: translateY(-2px);
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.35) inset,
+        0 16px 40px rgba(0, 0, 0, 0.22);
+    }
+
+    .layout-card.active {
+      border-color: rgba(10, 132, 255, 0.55);
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.35) inset,
+        0 0 0 1px rgba(10, 132, 255, 0.25),
+        0 0 24px rgba(10, 132, 255, 0.2);
+    }
+
+    .layout-card h3 {
+      margin: 0 0 8px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--bp-ink);
+      text-align: center;
+      padding: 6px 8px;
+      border: 1px solid color-mix(in srgb, var(--bp-ink) 32%, transparent);
+      background: color-mix(in srgb, var(--bp-paper-deep) 78%, var(--bp-ink) 10%);
+    }
+
+    .blueprint {
+      width: 100%;
+      height: clamp(148px, 52vw, 220px);
+      border-radius: 2px;
+      border: 1px solid color-mix(in srgb, var(--bp-ink) 26%, transparent);
+      background-color: var(--bp-paper);
+      display: block;
+      filter: contrast(1.02);
+    }
+
+    .note {
+      margin: 8px 0 0;
+      color: var(--bp-ink-dim);
+      font-size: 0.62rem;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .bp-line { stroke: var(--bp-ink); stroke-width: 0.55; fill: none; }
+    .bp-thin { stroke: var(--bp-ink); stroke-width: 0.35; fill: none; }
+    .bp-dim { stroke: var(--bp-ink); stroke-width: 0.25; fill: none; opacity: 0.85; }
+    .bp-text {
+      fill: var(--bp-ink);
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 2.4px;
+      font-weight: 600;
+      letter-spacing: 0.35px;
+      text-transform: uppercase;
+    }
+    .bp-text-sm {
+      fill: var(--bp-ink-dim);
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 2px;
+      font-weight: 500;
+      letter-spacing: 0.2px;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 850px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="top">
+      <div class="top__brand">
+        <h1 id="page-title">Room Layout Explorer // 2076</h1>
+        <p class="sub">Selected room with four blueprint layout possibilities.</p>
+      </div>
+      <div class="room-end-house" aria-hidden="true">
+        <div class="morph-house morph-house--endscreen" id="room-morph-house">
+          <div class="mh-part mh-roof"></div>
+          <div class="mh-part mh-wing-l"></div>
+          <div class="mh-part mh-wing-r"></div>
+          <div class="mh-part mh-wall"></div>
+          <div class="mh-part mh-door"></div>
+          <div class="mh-part mh-window mh-window--a"></div>
+          <div class="mh-part mh-window mh-window--b"></div>
+          <div class="mh-part mh-chimney"></div>
+        </div>
+      </div>
+      <a class="back" href="dashboard.html">Back to Dashboard</a>
+    </div>
+
+    <section class="hero hero--confirmable">
+      <img
+        id="hero-image"
+        src=""
+        alt="Selected room preview"
+        role="button"
+        tabindex="0"
+        aria-label="Open full preview and confirm this layout"
+      />
+      <p class="hero-title" id="hero-title">Room</p>
+      <p class="hero-hint">Click the preview image to confirm your layout.</p>
+    </section>
+
+    <section class="room-tuning" aria-label="Room mood, lighting, and blueprint edition">
+      <header>
+        <h2>Ambient stack</h2>
+        <p class="lead">Tune mood and light, then pick the edition the plan reads like—neon eighties, dial-up nineties, or a quiet contemporary furniture spec.</p>
+      </header>
+      <div class="tuning-grid">
+        <div class="tuning-card">
+          <h3>Mood</h3>
+          <p class="hint">Affects color grading on the live preview.</p>
+          <div class="pill-row" role="group" aria-label="Mood">
+            <button type="button" class="pill active" data-tune="mood" data-value="calm">Calm</button>
+            <button type="button" class="pill" data-tune="mood" data-value="social">Social</button>
+            <button type="button" class="pill" data-tune="mood" data-value="focus">Focus</button>
+            <button type="button" class="pill" data-tune="mood" data-value="night">Night</button>
+          </div>
+        </div>
+        <div class="tuning-card">
+          <h3>Light</h3>
+          <p class="hint">Virtual circadian and panel temperature.</p>
+          <div class="pill-row" role="group" aria-label="Lighting">
+            <button type="button" class="pill active" data-tune="light" data-value="day">Day</button>
+            <button type="button" class="pill" data-tune="light" data-value="neutral">Neutral</button>
+            <button type="button" class="pill" data-tune="light" data-value="warm">Warm</button>
+            <button type="button" class="pill" data-tune="light" data-value="dim">Dim</button>
+          </div>
+        </div>
+        <div class="tuning-card">
+          <h3>Edition</h3>
+          <p class="hint">Paper, ink, and rim light: 90s neon wash, 80s punk-flyer retro, or a gallery-modern furniture pass.</p>
+          <div class="pill-row" role="group" aria-label="Blueprint edition">
+            <button type="button" class="pill" data-tune="style" data-value="retro1995">80s · Retro</button>
+            <button type="button" class="pill" data-tune="style" data-value="neon1985">90s · Neon</button>
+            <button type="button" class="pill active" data-tune="style" data-value="modernAtelier">Modern · Gallery</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid" id="layout-grid"></section>
+  </main>
+
+  <script>
+    const livingModernEra = {
+      image: "assets/living-room-hero.png",
+      layouts: [
+        "assets/living-room-hero.png",
+        "assets/living-entertainment-focus.png",
+        "assets/living-open-flow.png",
+        "assets/living-storage-optimized.png"
+      ]
+    };
+    const bedroomModernEra = {
+      image: "assets/bedroom-hero.png",
+      layouts: [
+        "assets/bedroom-hero.png",
+        "assets/bedroom-entertainment-focus.png",
+        "assets/bedroom-open-flow.png",
+        "assets/bedroom-storage-optimized.png"
+      ]
+    };
+    const studyModernEra = {
+      image: "assets/study-hero.png",
+      layouts: [
+        "assets/study-hero.png",
+        "assets/study-entertainment-focus.png",
+        "assets/study-open-flow.png",
+        "assets/study-storage-optimized.png"
+      ]
+    };
+    const kitchenModernEra = {
+      image: "assets/kitchen-hero.png",
+      layouts: [
+        "assets/kitchen-hero.png",
+        "assets/kitchen-entertainment-focus.png",
+        "assets/kitchen-open-flow.png",
+        "assets/kitchen-storage-optimized.png"
+      ]
+    };
+
+    const rooms = {
+      living: {
+        title: "Living Zone",
+        byEra: {
+          neon1985: livingModernEra,
+          retro1995: livingModernEra,
+          modernAtelier: livingModernEra
+        }
+      },
+      bedroom: {
+        title: "Bedroom",
+        byEra: {
+          neon1985: bedroomModernEra,
+          retro1995: bedroomModernEra,
+          modernAtelier: bedroomModernEra
+        }
+      },
+      study: {
+        title: "Study",
+        byEra: {
+          neon1985: studyModernEra,
+          retro1995: studyModernEra,
+          modernAtelier: studyModernEra
+        }
+      },
+      kitchen: {
+        title: "Kitchen",
+        byEra: {
+          neon1985: kitchenModernEra,
+          retro1995: kitchenModernEra,
+          modernAtelier: kitchenModernEra
+        }
+      }
+    };
+
+    function isSafeHeroPhotoUrl(u) {
+      if (!u || typeof u !== "string" || u.length > 2048) {
+        return false;
+      }
+      var t = u.trim();
+      if (/^(javascript|data|vbscript):/i.test(t)) {
+        return false;
+      }
+      if (t.indexOf("..") !== -1) {
+        return false;
+      }
+      if (/^https:\/\//i.test(t)) {
+        return true;
+      }
+      if (/^http:\/\/localhost/i.test(t) || /^http:\/\/127\.0\.0\.1/i.test(t)) {
+        return true;
+      }
+      if (!/^[a-z*]+:/i.test(t)) {
+        return true;
+      }
+      return false;
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const roomKey = params.get("room") || "living";
+    const room = rooms[roomKey] || rooms.living;
+
+    const photoParam = params.get("photo");
+    const photoAltParam = params.get("photoAlt");
+    var heroPhotoOverride = null;
+    var heroPhotoAltOverride = null;
+    if (photoParam && isSafeHeroPhotoUrl(photoParam)) {
+      heroPhotoOverride = photoParam;
+      if (photoAltParam && photoAltParam.length < 600) {
+        heroPhotoAltOverride = photoAltParam;
+      }
+    }
+
+    const tuneRoot = document.documentElement;
+    const moodFilters = {
+      calm: "saturate(1.04) contrast(1.02) brightness(0.93)",
+      social: "saturate(1.14) contrast(1.05) brightness(1.03)",
+      focus: "saturate(0.92) contrast(1.1) brightness(1.05)",
+      night: "saturate(0.85) contrast(1.02) brightness(0.7)"
+    };
+    const lightFilters = {
+      day: "brightness(1.08)",
+      neutral: "brightness(1)",
+      warm: "sepia(0.14) saturate(1.06) brightness(0.98)",
+      dim: "brightness(0.78)"
+    };
+    const stylePresets = {
+      neon1985: {
+        paper: "#3a2652",
+        paperDeep: "#2a1a42",
+        ink: "#8ee6ff",
+        inkDim: "rgba(142, 230, 255, 0.76)",
+        glow:
+          "0 0 38px rgba(255, 45, 180, 0.28), 0 0 22px rgba(64, 224, 255, 0.2)",
+        gridFine: "rgba(130, 220, 255, 0.16)",
+        gridMajor: "rgba(255, 110, 200, 0.24)"
+      },
+      retro1995: {
+        paper: "#c5c0b4",
+        paperDeep: "#9d988c",
+        ink: "#1e2d2d",
+        inkDim: "rgba(30, 45, 45, 0.72)",
+        glow: "0 0 30px rgba(72, 61, 139, 0.26), 0 0 16px rgba(100, 180, 255, 0.2)",
+        gridFine: "rgba(30, 45, 45, 0.11)",
+        gridMajor: "rgba(30, 45, 45, 0.18)"
+      },
+      modernAtelier: {
+        paper: "#f0eeea",
+        paperDeep: "#e4e1db",
+        ink: "#2c2c2c",
+        inkDim: "rgba(44, 44, 44, 0.68)",
+        glow: "0 0 40px rgba(166, 124, 82, 0.2), 0 0 14px rgba(44, 44, 44, 0.08)",
+        gridFine: "rgba(44, 44, 44, 0.08)",
+        gridMajor: "rgba(44, 44, 44, 0.14)"
+      }
+    };
+
+    function readActiveTune(axis) {
+      const pill = document.querySelector('.pill[data-tune="' + axis + '"].active');
+      return pill ? pill.dataset.value : null;
+    }
+
+    const EDITION_IDS = ["retro1995", "neon1985", "modernAtelier"];
+
+    function getEditionFromUrlOrStorage() {
+      const qp = params.get("edition");
+      if (qp && EDITION_IDS.indexOf(qp) !== -1) {
+        try {
+          sessionStorage.setItem("smart2076_room_edition", qp);
+        } catch (e) {}
+        return qp;
+      }
+      try {
+        const s = sessionStorage.getItem("smart2076_room_edition");
+        if (s && EDITION_IDS.indexOf(s) !== -1) {
+          return s;
+        }
+      } catch (e) {}
+      return "modernAtelier";
+    }
+
+    function syncStylePillsForEdition(edition) {
+      document.querySelectorAll('.pill[data-tune="style"]').forEach(function (p) {
+        p.classList.toggle("active", p.dataset.value === edition);
+      });
+    }
+
+    var navigatedEdition = getEditionFromUrlOrStorage();
+    syncStylePillsForEdition(navigatedEdition);
+
+    function applyTunes() {
+      const mood = readActiveTune("mood") || "calm";
+      const light = readActiveTune("light") || "neutral";
+      const style = readActiveTune("style") || "modernAtelier";
+      const mf = moodFilters[mood] || moodFilters.calm;
+      const lf = lightFilters[light] || lightFilters.neutral;
+      tuneRoot.style.setProperty("--hero-filter", mf + " " + lf);
+      const sp = stylePresets[style] || stylePresets.modernAtelier;
+      tuneRoot.style.setProperty("--bp-paper", sp.paper);
+      tuneRoot.style.setProperty("--bp-paper-deep", sp.paperDeep);
+      tuneRoot.style.setProperty("--bp-ink", sp.ink);
+      tuneRoot.style.setProperty("--bp-ink-dim", sp.inkDim);
+      tuneRoot.style.setProperty("--hero-glow", sp.glow);
+      tuneRoot.style.setProperty("--bp-grid-fine", sp.gridFine);
+      tuneRoot.style.setProperty("--bp-grid-major-stroke", sp.gridMajor);
+    }
+
+    applyTunes();
+
+    function currentBundle() {
+      let st = readActiveTune("style") || "modernAtelier";
+      if (!room.byEra[st]) {
+        st = "modernAtelier";
+      }
+      return room.byEra[st];
+    }
+
+    const heroImage = document.getElementById("hero-image");
+    document.getElementById("hero-title").textContent = room.title;
+    document.getElementById("page-title").textContent = room.title + " Layout Explorer // 2076";
+
+    let layoutIndex = 0;
+
+    function setHeroFromLayout(idx) {
+      layoutIndex = idx;
+      const b = currentBundle();
+      var selected = b.layouts[idx] || b.image;
+      var styleNow = readActiveTune("style") || "modernAtelier";
+      var usePassedPhoto =
+        heroPhotoOverride !== null &&
+        idx === 0 &&
+        styleNow === navigatedEdition;
+      if (usePassedPhoto) {
+        selected = heroPhotoOverride;
+      }
+      heroImage.src = selected;
+      if (usePassedPhoto && heroPhotoAltOverride) {
+        heroImage.alt = heroPhotoAltOverride;
+      } else {
+        heroImage.alt = room.title + " preview — configuration " + (idx + 1);
+      }
+      document.querySelectorAll(".layout-card").forEach((card, cardIdx) => {
+        card.classList.toggle("active", cardIdx === idx);
+      });
+    }
+
+    function blueprintShell(layoutName, idx, innerSvg) {
+      const pid = "bp-grid-" + idx;
+      const pidM = "bp-grid-major-" + idx;
+      const zone = {
+        living: "LIVING",
+        bedroom: "BEDROOM",
+        study: "STUDY",
+        kitchen: "KITCHEN"
+      }[roomKey] || "ROOM";
+      const dimH = ["14'-0\"", "13'-6\"", "15'-0\"", "12'-9\""][idx];
+      const dimV = ["9'-0\"", "8'-6\"", "9'-6\"", "8'-0\""][idx];
+      return (
+        '<article class="layout-card" data-layout-index="' +
+        idx +
+        '" tabindex="0" role="button" aria-label="Show ' +
+        layoutName +
+        '">' +
+        "<h3>" +
+        layoutName +
+        "</h3>" +
+        '<svg class="blueprint" viewBox="0 0 100 62" xmlns="http://www.w3.org/2000/svg" aria-label="' +
+        layoutName +
+        ' blueprint">' +
+        "<defs>" +
+        '<pattern id="' +
+        pid +
+        '" width="3.2" height="3.2" patternUnits="userSpaceOnUse">' +
+        '<path d="M3.2 0H0V3.2" fill="none" stroke="var(--bp-grid-fine)" stroke-width="0.28"/>' +
+        "</pattern>" +
+        '<pattern id="' +
+        pidM +
+        '" width="16" height="16" patternUnits="userSpaceOnUse">' +
+        '<path d="M16 0H0V16" fill="none" stroke="var(--bp-grid-major-stroke)" stroke-width="0.4"/>' +
+        "</pattern>" +
+        "</defs>" +
+        '<rect width="100" height="62" fill="var(--bp-paper)"/>' +
+        '<rect width="100" height="62" fill="url(#' +
+        pid +
+        ')"/>' +
+        '<rect width="100" height="62" fill="url(#' +
+        pidM +
+        ')"/>' +
+        '<rect x="4" y="10" width="92" height="46" class="bp-line"/>' +
+        '<rect x="5.5" y="11.5" width="89" height="43" class="bp-thin"/>' +
+        '<text x="50" y="7.5" class="bp-text" text-anchor="middle">' +
+        zone +
+        " // OPT " +
+        String.fromCharCode(65 + idx) +
+        "</text>" +
+        '<line x1="8" y1="46" x2="92" y2="46" class="bp-line"/>' +
+        '<line x1="8" y1="14" x2="8" y2="46" class="bp-line"/>' +
+        '<line x1="92" y1="14" x2="92" y2="46" class="bp-line"/>' +
+        '<line x1="8" y1="14" x2="92" y2="14" class="bp-line"/>' +
+        innerSvg +
+        '<line x1="6" y1="52" x2="94" y2="52" class="bp-dim"/>' +
+        '<line x1="6" y1="51.3" x2="6" y2="52.7" class="bp-line"/>' +
+        '<line x1="94" y1="51.3" x2="94" y2="52.7" class="bp-line"/>' +
+        '<text x="50" y="60" class="bp-text-sm" text-anchor="middle">' +
+        dimH +
+        ' TYP. // SCALE 1/4&quot; = 1&apos;-0&quot;</text>' +
+        '<line x1="3.5" y1="20" x2="3.5" y2="46" class="bp-dim"/>' +
+        '<line x1="2.9" y1="20" x2="4.1" y2="20" class="bp-line"/>' +
+        '<line x1="2.9" y1="46" x2="4.1" y2="46" class="bp-line"/>' +
+        '<text transform="rotate(-90,2.5,33)" x="2.5" y="33" class="bp-text-sm" text-anchor="middle">' +
+        dimV +
+        "</text>" +
+        '<circle cx="88" cy="56" r="3.5" class="bp-thin"/>' +
+        '<text x="88" y="56.6" class="bp-text-sm" text-anchor="middle">N</text>' +
+        "</svg>" +
+        '<p class="note">Arrangement ' +
+        (idx + 1) +
+        " // " +
+        room.title.toUpperCase() +
+        "</p>" +
+        "</article>"
+      );
+    }
+
+    function label(x, y, text, anchor) {
+      return (
+        '<text x="' +
+        x +
+        '" y="' +
+        y +
+        '" class="bp-text-sm" text-anchor="' +
+        (anchor || "middle") +
+        '">' +
+        text +
+        "</text>"
+      );
+    }
+
+    function layoutInner(roomKey, idx) {
+      const primary = {
+        living: "SOFA",
+        bedroom: "BED",
+        study: "DESK",
+        kitchen: "ISLAND"
+      }[roomKey] || "MAIN";
+      const secondary = {
+        living: "SCREEN",
+        bedroom: "WARDROBE",
+        study: "SHELF",
+        kitchen: "RANGE"
+      }[roomKey] || "AUX";
+      const tertiary = {
+        living: "TABLE",
+        bedroom: "NIGHT",
+        study: "READ",
+        kitchen: "SINK"
+      }[roomKey] || "EXTRA";
+
+      if (idx === 0) {
+        return (
+          '<rect x="12" y="28" width="28" height="14" class="bp-line"/>' +
+          label(26, 36.5, primary) +
+          '<rect x="46" y="30" width="18" height="10" class="bp-thin"/>' +
+          label(55, 36, tertiary) +
+          '<rect x="70" y="24" width="18" height="18" class="bp-line"/>' +
+          label(79, 33, secondary) +
+          '<rect x="18" y="18" width="10" height="8" class="bp-thin"/>' +
+          label(23, 23.5, "LIGHT")
+        );
+      }
+      if (idx === 1) {
+        return (
+          '<line x1="50" y1="14" x2="50" y2="46" class="bp-line"/>' +
+          '<rect x="14" y="26" width="32" height="16" class="bp-line"/>' +
+          label(30, 35, primary) +
+          '<rect x="16" y="18" width="12" height="6" class="bp-thin"/>' +
+          label(22, 22.5, tertiary) +
+          '<rect x="54" y="18" width="34" height="12" class="bp-line"/>' +
+          label(71, 24.5, secondary) +
+          '<rect x="58" y="34" width="28" height="10" class="bp-thin"/>' +
+          label(72, 39.5, "PASSAGE")
+        );
+      }
+      if (idx === 2) {
+        return (
+          '<line x1="8" y1="30" x2="92" y2="30" class="bp-line"/>' +
+          '<rect x="22" y="16" width="36" height="12" class="bp-line"/>' +
+          label(40, 23.5, primary) +
+          '<rect x="62" y="18" width="22" height="10" class="bp-thin"/>' +
+          label(73, 23.5, secondary) +
+          '<rect x="14" y="34" width="26" height="10" class="bp-line"/>' +
+          label(27, 39.5, tertiary) +
+          '<rect x="48" y="34" width="20" height="10" class="bp-thin"/>' +
+          label(58, 39.5, "OPEN") +
+          '<rect x="74" y="34" width="14" height="10" class="bp-line"/>' +
+          label(81, 39.5, "STORE")
+        );
+      }
+      return (
+        '<line x1="8" y1="30" x2="52" y2="14" class="bp-line"/>' +
+        '<line x1="8" y1="30" x2="52" y2="46" class="bp-line"/>' +
+        '<line x1="52" y1="14" x2="52" y2="46" class="bp-line"/>' +
+        '<rect x="14" y="32" width="30" height="12" class="bp-line"/>' +
+        label(29, 39, primary) +
+        '<rect x="58" y="20" width="28" height="14" class="bp-line"/>' +
+        label(72, 27.5, secondary) +
+        '<rect x="60" y="36" width="12" height="8" class="bp-thin"/>' +
+        label(66, 41.5, tertiary) +
+        '<rect x="40" y="22" width="12" height="8" class="bp-thin"/>' +
+        label(46, 27, "CORE")
+      );
+    }
+
+    function makeBlueprint(layoutName, idx) {
+      return blueprintShell(layoutName, idx, layoutInner(roomKey, idx));
+    }
+
+    const names = ["Option A // Social Focus", "Option B // Entertainment Focus", "Option C // Open Flow", "Option D // Storage Optimized"];
+    const html = names.map((n, i) => makeBlueprint(n, i)).join("");
+    document.getElementById("layout-grid").innerHTML = html;
+
+    const layoutCards = [...document.querySelectorAll(".layout-card")];
+    layoutCards.forEach((card) => {
+      const idx = Number(card.dataset.layoutIndex);
+      card.addEventListener("click", () => setHeroFromLayout(idx));
+      card.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          setHeroFromLayout(idx);
+        }
+      });
+    });
+
+    function navigateToConfirm() {
+      var src = heroImage.getAttribute("src");
+      if (!src || !isSafeHeroPhotoUrl(src)) {
+        return;
+      }
+      var q = new URLSearchParams({
+        room: roomKey,
+        edition: readActiveTune("style") || "modernAtelier",
+        photo: src,
+        photoAlt: heroImage.alt || "",
+        layoutIndex: String(layoutIndex)
+      });
+      window.location.href = "room-confirm.html?" + q.toString();
+    }
+
+    heroImage.addEventListener("click", function (e) {
+      e.preventDefault();
+      navigateToConfirm();
+    });
+    heroImage.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        navigateToConfirm();
+      }
+    });
+
+    setHeroFromLayout(0);
+
+    document.querySelector(".room-tuning").addEventListener("click", function (e) {
+      const pill = e.target.closest(".pill");
+      if (!pill || !pill.dataset.tune) {
+        return;
+      }
+      const axis = pill.dataset.tune;
+      document.querySelectorAll('.pill[data-tune="' + axis + '"]').forEach(function (p) {
+        p.classList.toggle("active", p === pill);
+      });
+      applyTunes();
+      if (axis === "style") {
+        try {
+          sessionStorage.setItem("smart2076_room_edition", readActiveTune("style") || "modernAtelier");
+        } catch (err) {}
+        setHeroFromLayout(layoutIndex);
+      }
+    });
+
+    applyTunes();
+  </script>
+</body>
+</html>

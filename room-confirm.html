@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Confirm your layout — SMARTHOME 2076</title>
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --text: #f5f5f7;
+      --muted: rgba(245, 245, 247, 0.55);
+      --cyan: #64d2ff;
+      --green: #34c759;
+      --line: rgba(255, 255, 255, 0.14);
+      --blur: saturate(180%) blur(28px);
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(120% 80% at 50% -10%, rgba(100, 210, 255, 0.1), transparent 50%),
+        linear-gradient(180deg, #12131a 0%, #0b0c10 100%);
+      padding:
+        max(clamp(12px, 4vw, 32px), env(safe-area-inset-top))
+        max(clamp(12px, 4vw, 32px), env(safe-area-inset-right))
+        max(clamp(14px, 4vw, 32px), env(safe-area-inset-bottom))
+        max(clamp(12px, 4vw, 32px), env(safe-area-inset-left));
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .page {
+      max-width: 960px;
+      margin: 0 auto;
+      transition: max-width 1.2s ease;
+    }
+
+    html.zoom-room-enter .page {
+      max-width: none;
+    }
+
+    html.zoom-room-enter body {
+      animation: zoomBodyPad 1.35s ease forwards;
+    }
+
+    @keyframes zoomBodyPad {
+      to {
+        padding: clamp(8px, 2vw, 12px) clamp(8px, 2vw, 16px);
+      }
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      max-height: 200px;
+      overflow: hidden;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .sub {
+      margin: 4px 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .back {
+      color: var(--text);
+      text-decoration: none;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.78rem;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .back:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .confirm-stage {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      padding: clamp(16px, 3vw, 24px);
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.35) inset,
+        0 24px 80px rgba(0, 0, 0, 0.45);
+    }
+
+    .confirm-extras {
+      max-height: 280px;
+      overflow: hidden;
+    }
+
+    .confirm-frame {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.35);
+      margin-bottom: 22px;
+      transition: box-shadow 0.3s ease;
+    }
+
+    html.zoom-room-enter .confirm-frame {
+      overflow: visible;
+      margin-bottom: 0;
+    }
+
+    .confirm-zoom-layer {
+      transform-origin: 50% 44%;
+      will-change: transform;
+    }
+
+    .confirm-walkin {
+      position: relative;
+      z-index: 0;
+    }
+
+    .confirm-walkin img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: min(72vh, 72dvh, 820px);
+      object-fit: contain;
+      margin: 0 auto;
+      vertical-align: middle;
+    }
+
+    @keyframes zoomIntoImage {
+      from {
+        transform: scale(1);
+      }
+
+      to {
+        transform: scale(1.38);
+      }
+    }
+
+    @keyframes chromeShrink {
+      to {
+        opacity: 0;
+        visibility: hidden;
+        max-height: 0;
+        margin-bottom: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+      }
+    }
+
+    @keyframes extrasShrink {
+      to {
+        opacity: 0;
+        visibility: hidden;
+        max-height: 0;
+        margin-top: 0;
+        margin-bottom: 0;
+        padding: 0;
+      }
+    }
+
+    @keyframes stageDissolve {
+      to {
+        padding: 2px;
+        border-color: rgba(255, 255, 255, 0.04);
+        background: transparent;
+        box-shadow: none;
+        backdrop-filter: blur(0);
+        -webkit-backdrop-filter: blur(0);
+      }
+    }
+
+    html.zoom-room-enter .page .top {
+      animation: chromeShrink 1.05s ease forwards;
+    }
+
+    html.zoom-room-enter .confirm-extras {
+      animation: extrasShrink 1.05s ease 0.06s forwards;
+    }
+
+    html.zoom-room-enter .confirm-stage {
+      animation: stageDissolve 1.35s ease-out forwards;
+    }
+
+    html.zoom-room-enter .confirm-zoom-layer {
+      animation: zoomIntoImage 1.45s cubic-bezier(0.16, 1, 0.28, 1) forwards;
+    }
+
+    @keyframes glowRing {
+      0% {
+        box-shadow:
+          0 0 0 1px rgba(100, 210, 255, 0.25),
+          0 0 20px rgba(100, 210, 255, 0.15),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+      }
+
+      40% {
+        box-shadow:
+          0 0 0 3px rgba(100, 210, 255, 0.55),
+          0 0 48px rgba(100, 210, 255, 0.45),
+          0 0 96px rgba(191, 90, 242, 0.22),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+      }
+
+      100% {
+        box-shadow:
+          0 0 0 1px rgba(100, 210, 255, 0.35),
+          0 0 32px rgba(100, 210, 255, 0.28),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+      }
+    }
+
+    .confirm-frame.is-glowing {
+      animation: glowRing 1.25s ease-in-out forwards;
+    }
+
+    .confirm-frame.is-glowing img {
+      animation: imgGlow 1.25s ease-in-out forwards;
+    }
+
+    @keyframes imgGlow {
+      0%,
+      100% {
+        filter: saturate(1.05) contrast(1.02) brightness(0.95);
+      }
+
+      45% {
+        filter: saturate(1.12) contrast(1.04) brightness(1.05) drop-shadow(0 0 24px rgba(100, 210, 255, 0.5));
+      }
+    }
+
+    .success-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      background: rgba(8, 10, 16, 0.45);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .success-layer.is-on {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .success-card {
+      display: grid;
+      place-items: center;
+      justify-items: center;
+      text-align: center;
+      padding: 28px 36px;
+      min-width: min(320px, 88vw);
+      min-height: 200px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(12, 14, 22, 0.85);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+    }
+
+    .success-stack,
+    .success-enjoy {
+      grid-area: 1 / 1;
+      justify-self: center;
+      align-self: center;
+      max-width: 100%;
+    }
+
+    .success-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      transition:
+        opacity 0.5s ease,
+        visibility 0.5s ease;
+    }
+
+    .success-stack.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .success-card h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .success-enjoy {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: none;
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 0.5s ease,
+        visibility 0.5s ease;
+    }
+
+    .success-enjoy.is-visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .tick-circle {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto;
+      border-radius: 50%;
+      background: linear-gradient(145deg, rgba(52, 199, 89, 0.35), rgba(52, 199, 89, 0.12));
+      border: 2px solid rgba(52, 199, 89, 0.65);
+      display: grid;
+      place-items: center;
+      box-shadow:
+        0 0 28px rgba(52, 199, 89, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .tick-circle svg {
+      width: 36px;
+      height: 36px;
+      stroke: #34c759;
+      stroke-width: 2.5;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .tick-circle path {
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+    }
+
+    .success-layer.is-on .tick-circle path {
+      animation: tickDraw 0.45s ease-out 0.12s forwards;
+    }
+
+    @keyframes tickDraw {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    .success-layer.is-dismissed {
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 0.55s ease,
+        visibility 0.55s ease;
+    }
+
+    .prompt {
+      margin: 0 0 18px;
+      font-size: 1rem;
+      line-height: 1.45;
+      text-align: center;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    button.choice {
+      min-width: 120px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--line);
+      transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.15s ease;
+    }
+
+    button.choice-yes {
+      background: rgba(52, 199, 89, 0.18);
+      border-color: rgba(52, 199, 89, 0.45);
+      color: var(--text);
+    }
+
+    button.choice-yes:hover {
+      background: rgba(52, 199, 89, 0.28);
+      border-color: rgba(52, 199, 89, 0.65);
+    }
+
+    button.choice-no {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+    }
+
+    button.choice-no:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    button.choice:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    button.choice:active {
+      transform: scale(0.98);
+    }
+
+    button.choice:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .error-banner {
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 159, 10, 0.4);
+      background: rgba(255, 159, 10, 0.1);
+      color: rgba(255, 245, 220, 0.95);
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .confirm-frame.is-glowing,
+      .confirm-frame.is-glowing img {
+        animation: none;
+      }
+
+      .confirm-frame.is-glowing {
+        box-shadow:
+          0 0 0 2px rgba(100, 210, 255, 0.45),
+          0 0 36px rgba(100, 210, 255, 0.35);
+      }
+
+      html.zoom-room-enter body {
+        animation: none;
+        padding: clamp(8px, 2vw, 12px) clamp(8px, 2vw, 16px);
+      }
+
+      html.zoom-room-enter .page .top,
+      html.zoom-room-enter .confirm-extras,
+      html.zoom-room-enter .confirm-stage {
+        animation: none;
+      }
+
+      html.zoom-room-enter .page .top {
+        display: none;
+      }
+
+      html.zoom-room-enter .confirm-extras {
+        display: none;
+      }
+
+      html.zoom-room-enter .confirm-stage {
+        padding: 2px;
+        border-color: rgba(255, 255, 255, 0.04);
+        background: transparent;
+        box-shadow: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+
+      html.zoom-room-enter .confirm-zoom-layer {
+        animation: none;
+        transform: scale(1.38);
+      }
+
+      html.zoom-room-enter .confirm-frame {
+        overflow: visible;
+        margin-bottom: 0;
+      }
+
+      .success-layer.is-on .tick-circle path {
+        animation: none;
+        stroke-dashoffset: 0;
+      }
+
+      .success-stack,
+      .success-enjoy,
+      .success-layer.is-dismissed {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="top">
+      <div>
+        <h1>Confirm layout</h1>
+        <p class="sub">Review your selected room image before the habitat commits.</p>
+      </div>
+      <button type="button" class="back" id="btn-skip">Room options</button>
+    </header>
+
+    <main class="confirm-stage">
+      <div id="error-banner" class="error-banner" hidden>
+        Missing or invalid image. Use the room options page to open this screen again.
+      </div>
+
+      <div class="confirm-frame" id="confirm-frame">
+        <div class="confirm-zoom-layer" id="confirm-zoom-layer">
+          <div class="confirm-walkin" id="confirm-walkin">
+            <img id="confirm-img" src="" alt="" />
+          </div>
+        </div>
+        <div class="success-layer" id="success-layer" aria-live="polite" aria-atomic="true">
+          <div class="success-card">
+            <div class="success-stack" id="success-phase-good">
+              <h2>Good choice</h2>
+              <div class="tick-circle">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 12.5l4 4 8-9" />
+                </svg>
+              </div>
+            </div>
+            <p class="success-enjoy" id="success-phase-enjoy" hidden>Enjoy</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="confirm-extras">
+        <p class="prompt" id="prompt">
+          Are you happy with your choice, Del?
+        </p>
+
+        <div class="actions" id="actions">
+          <button type="button" class="choice choice-yes" id="btn-yes">Yes</button>
+          <button type="button" class="choice choice-no" id="btn-no">No</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function isSafePhotoUrl(u) {
+      if (!u || typeof u !== "string" || u.length > 2048) {
+        return false;
+      }
+      var t = u.trim();
+      if (/^(javascript|data|vbscript):/i.test(t)) {
+        return false;
+      }
+      if (t.indexOf("..") !== -1) {
+        return false;
+      }
+      if (/^https:\/\//i.test(t)) {
+        return true;
+      }
+      if (/^http:\/\/localhost/i.test(t) || /^http:\/\/127\.0\.0\.1/i.test(t)) {
+        return true;
+      }
+      if (!/^[a-z*]+:/i.test(t)) {
+        return true;
+      }
+      return false;
+    }
+
+    function roomOptionsUrl() {
+      var p = new URLSearchParams(window.location.search);
+      var q = new URLSearchParams({
+        room: p.get("room") || "living",
+        edition: p.get("edition") || "modernAtelier"
+      });
+      var photo = p.get("photo");
+      var alt = p.get("photoAlt");
+      if (photo) {
+        q.set("photo", photo);
+      }
+      if (alt) {
+        q.set("photoAlt", alt);
+      }
+      return "room.html?" + q.toString();
+    }
+
+    var params = new URLSearchParams(window.location.search);
+    var photo = params.get("photo");
+    var photoAlt = params.get("photoAlt") || "Room preview";
+
+    var img = document.getElementById("confirm-img");
+    var frame = document.getElementById("confirm-frame");
+    var promptEl = document.getElementById("prompt");
+    var actionsEl = document.getElementById("actions");
+    var successLayer = document.getElementById("success-layer");
+    var successPhaseGood = document.getElementById("success-phase-good");
+    var successPhaseEnjoy = document.getElementById("success-phase-enjoy");
+    var btnYes = document.getElementById("btn-yes");
+    var btnNo = document.getElementById("btn-no");
+    var btnSkip = document.getElementById("btn-skip");
+    var errorBanner = document.getElementById("error-banner");
+    var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function beginZoomIntoRoom() {
+      document.documentElement.classList.add("zoom-room-enter");
+    }
+
+    if (!photo || !isSafePhotoUrl(photo)) {
+      errorBanner.hidden = false;
+      img.removeAttribute("src");
+      img.alt = "";
+      btnYes.disabled = true;
+    } else {
+      img.src = photo;
+      img.alt = photoAlt.length < 600 ? photoAlt : "Room preview";
+    }
+
+    function goToRoomOptions() {
+      window.location.href = roomOptionsUrl();
+    }
+
+    btnNo.addEventListener("click", goToRoomOptions);
+    btnSkip.addEventListener("click", goToRoomOptions);
+
+    var rewardAudioCtx = null;
+
+    function playSuccessRewardSound() {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) {
+        return;
+      }
+      if (!rewardAudioCtx) {
+        try {
+          rewardAudioCtx = new AC();
+        } catch (err) {
+          return;
+        }
+      }
+      var ctx = rewardAudioCtx;
+
+      var fire = function () {
+        if (ctx.state !== "running") {
+          return;
+        }
+        var t0 = ctx.currentTime + 0.006;
+        var master = ctx.createGain();
+        master.gain.value = 0.17;
+        master.connect(ctx.destination);
+
+        var steps = [
+          { hz: 523.25, at: 0 },
+          { hz: 659.25, at: 0.052 },
+          { hz: 783.99, at: 0.104 },
+          { hz: 1046.5, at: 0.156 }
+        ];
+
+        steps.forEach(function (step) {
+          var osc = ctx.createOscillator();
+          osc.type = "sine";
+          var ts = t0 + step.at;
+          osc.frequency.setValueAtTime(step.hz, ts);
+          osc.frequency.exponentialRampToValueAtTime(step.hz * 0.998, ts + 0.18);
+
+          var env = ctx.createGain();
+          env.gain.setValueAtTime(0.0001, ts);
+          env.gain.linearRampToValueAtTime(1, ts + 0.004);
+          env.gain.exponentialRampToValueAtTime(0.0001, ts + 0.24);
+
+          osc.connect(env);
+          env.connect(master);
+
+          osc.start(ts);
+          osc.stop(ts + 0.3);
+        });
+
+        var bass = ctx.createOscillator();
+        bass.type = "sine";
+        bass.frequency.setValueAtTime(261.63, t0);
+        var gBass = ctx.createGain();
+        gBass.gain.setValueAtTime(0.0001, t0);
+        gBass.gain.linearRampToValueAtTime(0.35, t0 + 0.012);
+        gBass.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.42);
+        bass.connect(gBass);
+        gBass.connect(master);
+        bass.start(t0);
+        bass.stop(t0 + 0.48);
+      };
+
+      if (ctx.state === "running") {
+        fire();
+        return;
+      }
+      ctx.resume().then(fire).catch(fire);
+    }
+
+    btnYes.addEventListener("click", function () {
+      if (btnYes.disabled) {
+        return;
+      }
+      btnYes.disabled = true;
+      btnNo.disabled = true;
+      beginZoomIntoRoom();
+      promptEl.setAttribute("hidden", "");
+      actionsEl.setAttribute("hidden", "");
+
+      var glowMs = reducedMotion ? 50 : 1250;
+      var showGoodMs = reducedMotion ? 1600 : 2800;
+      var showEnjoyMs = reducedMotion ? 1600 : 2800;
+      var fadeMs = reducedMotion ? 120 : 500;
+
+      frame.classList.add("is-glowing");
+
+      window.setTimeout(function () {
+        frame.classList.remove("is-glowing");
+        successLayer.classList.add("is-on");
+
+        window.setTimeout(function () {
+          playSuccessRewardSound();
+        }, 120);
+
+        window.setTimeout(function () {
+          successPhaseGood.classList.add("is-hidden");
+        }, showGoodMs);
+
+        window.setTimeout(function () {
+          successPhaseEnjoy.hidden = false;
+          window.requestAnimationFrame(function () {
+            successPhaseEnjoy.classList.add("is-visible");
+          });
+        }, showGoodMs + fadeMs);
+
+        window.setTimeout(function () {
+          successPhaseEnjoy.classList.remove("is-visible");
+        }, showGoodMs + fadeMs + showEnjoyMs);
+
+        window.setTimeout(function () {
+          successPhaseEnjoy.setAttribute("hidden", "");
+          successLayer.classList.add("is-dismissed");
+          successLayer.classList.remove("is-on");
+          window.setTimeout(function () {
+            window.location.href = "index.html?standby=1";
+          }, 650);
+        }, showGoodMs + fadeMs + showEnjoyMs + fadeMs);
+      }, glowMs);
+    });
+  </script>
+</body>
+</html>

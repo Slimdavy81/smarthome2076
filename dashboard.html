@@ -1,0 +1,5341 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>SmartHome 2076 Interface</title>
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --glass: rgba(255, 255, 255, 0.06);
+      --glass-raised: rgba(255, 255, 255, 0.1);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-border-strong: rgba(255, 255, 255, 0.22);
+      --glass-highlight: rgba(255, 255, 255, 0.35);
+      --panel: rgba(255, 255, 255, 0.05);
+      --line: var(--glass-border);
+      --text: #f5f5f7;
+      --muted: rgba(245, 245, 247, 0.55);
+      --cyan: #64d2ff;
+      --purple: #bf5af2;
+      --green: #30d158;
+      --danger: #ff453a;
+      --accent: #0a84ff;
+      --glow: 0 24px 80px rgba(0, 0, 0, 0.45);
+      --depth-float: 0 20px 44px rgba(0, 0, 0, 0.42), 0 6px 16px rgba(0, 0, 0, 0.28);
+      --depth-slab: 0 14px 32px rgba(0, 0, 0, 0.38), 0 4px 12px rgba(0, 0, 0, 0.22);
+      --rim-light: 0 1px 0 rgba(255, 255, 255, 0.14) inset;
+      --blur: saturate(180%) blur(28px);
+      --blur-heavy: saturate(200%) blur(40px);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      /* Header + flight morph: ice blue (room layout “committed” house on room.html is green) */
+      --morph-roof-a: rgba(106, 188, 255, 0.56);
+      --morph-roof-b: rgba(40, 102, 212, 0.3);
+      --morph-edge: rgba(165, 215, 255, 0.52);
+      --morph-edge-soft: rgba(142, 200, 255, 0.42);
+      --morph-wall-a: rgba(82, 148, 228, 0.38);
+      --morph-wall-b: rgba(26, 42, 82, 0.48);
+      --morph-wing-a: rgba(94, 178, 255, 0.26);
+      --morph-wing-b: rgba(38, 72, 138, 0.38);
+      --morph-door-a: rgba(16, 28, 58, 0.9);
+      --morph-door-b: rgba(8, 14, 34, 0.96);
+      --morph-door-edge: rgba(112, 188, 255, 0.4);
+      --morph-window-fill: rgba(178, 210, 255, 0.16);
+      --morph-window-edge: rgba(138, 195, 255, 0.46);
+      --morph-window-inner: rgba(76, 160, 255, 0.38);
+      --morph-chim-a: rgba(150, 180, 220, 0.44);
+      --morph-chim-b: rgba(50, 75, 115, 0.52);
+      --morph-chim-edge: rgba(188, 215, 255, 0.42);
+      --morph-aura: rgba(72, 150, 255, 0.18);
+      --morph-flight-glow: rgba(90, 175, 255, 0.3);
+      --morph-banner-pulse-soft: rgba(85, 165, 255, 0.2);
+      --morph-banner-pulse-strong: rgba(85, 165, 255, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background:
+        radial-gradient(120% 80% at 50% -10%, rgba(100, 210, 255, 0.12), transparent 50%),
+        radial-gradient(80% 60% at 100% 50%, rgba(191, 90, 242, 0.08), transparent 45%),
+        radial-gradient(70% 50% at 0% 80%, rgba(10, 132, 255, 0.1), transparent 40%),
+        linear-gradient(180deg, #12131a 0%, #0b0c10 50%, #0a0b12 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+      letter-spacing: -0.01em;
+      display: grid;
+      place-items: center;
+      padding: 32px 28px 36px;
+      -webkit-font-smoothing: antialiased;
+      perspective: 1680px;
+      perspective-origin: 50% 18%;
+      overflow-x: hidden;
+    }
+
+    .dashboard {
+      width: min(1200px, 100%);
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.04) 42%, rgba(0, 0, 0, 0.12) 100%);
+      border: 1px solid var(--glass-border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow:
+        var(--rim-light),
+        0 36px 72px rgba(0, 0, 0, 0.55),
+        0 14px 36px rgba(0, 0, 0, 0.38),
+        0 0 0 1px rgba(0, 0, 0, 0.35) inset;
+      overflow: visible;
+      backdrop-filter: var(--blur-heavy);
+      -webkit-backdrop-filter: var(--blur-heavy);
+      transform-style: preserve-3d;
+      transform: none;
+      position: relative;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 12px 16px;
+      padding: 14px 22px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 100%);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      transform: translateZ(28px);
+      box-shadow: var(--rim-light), var(--depth-slab);
+      position: relative;
+      z-index: 4;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-self: start;
+      min-width: 0;
+    }
+
+    .topbar-house {
+      justify-self: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      pointer-events: none;
+      height: 50px;
+      overflow: visible;
+    }
+
+    .topbar-house .morph-house {
+      position: relative;
+      width: 148px;
+      height: 124px;
+      transform: scale(0.36);
+      transform-origin: center center;
+      transform-style: preserve-3d;
+      filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.4));
+    }
+
+    .topbar-house .mh-part {
+      position: absolute;
+      box-sizing: border-box;
+    }
+
+    .topbar-house .mh-roof {
+      left: 50%;
+      top: 0;
+      width: 148px;
+      height: 52px;
+      margin-left: -74px;
+      clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+      background: linear-gradient(165deg, var(--morph-roof-a), var(--morph-roof-b));
+      border: 1px solid var(--morph-edge);
+      box-shadow: 0 0 20px var(--morph-aura);
+      transform-origin: 50% 100%;
+    }
+
+    .topbar-house .mh-wall {
+      left: 50%;
+      top: 50px;
+      width: 100px;
+      height: 74px;
+      margin-left: -50px;
+      border-radius: 4px 4px 8px 8px;
+      background: linear-gradient(180deg, var(--morph-wall-a), var(--morph-wall-b));
+      border: 1px solid var(--morph-edge-soft);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 12px 28px rgba(0, 0, 0, 0.35);
+      transform-origin: 50% 100%;
+    }
+
+    .topbar-house .mh-wing-l {
+      left: 0;
+      top: 62px;
+      width: 28px;
+      height: 52px;
+      border-radius: 4px 0 0 6px;
+      background: linear-gradient(90deg, var(--morph-wing-a), var(--morph-wing-b));
+      border: 1px solid var(--morph-edge-soft);
+      transform-origin: 100% 50%;
+    }
+
+    .topbar-house .mh-wing-r {
+      right: 0;
+      top: 62px;
+      width: 28px;
+      height: 52px;
+      border-radius: 0 4px 6px 0;
+      background: linear-gradient(270deg, var(--morph-wing-a), var(--morph-wing-b));
+      border: 1px solid var(--morph-edge-soft);
+      transform-origin: 0 50%;
+    }
+
+    .topbar-house .mh-door {
+      left: 50%;
+      bottom: 10px;
+      width: 22px;
+      height: 34px;
+      margin-left: -11px;
+      border-radius: 3px 3px 2px 2px;
+      background: linear-gradient(180deg, var(--morph-door-a), var(--morph-door-b));
+      border: 1px solid var(--morph-door-edge);
+      box-shadow: 0 0 12px var(--morph-aura);
+    }
+
+    .topbar-house .mh-window {
+      top: 64px;
+      width: 16px;
+      height: 14px;
+      border-radius: 2px;
+      background: var(--morph-window-fill);
+      border: 1px solid var(--morph-window-edge);
+      box-shadow: inset 0 0 10px var(--morph-window-inner);
+    }
+
+    .topbar-house .mh-window--a {
+      left: 50%;
+      margin-left: -38px;
+    }
+
+    .topbar-house .mh-window--b {
+      left: 50%;
+      margin-left: 22px;
+    }
+
+    .topbar-house .mh-chimney {
+      right: 18px;
+      top: 18px;
+      width: 14px;
+      height: 28px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, var(--morph-chim-a), var(--morph-chim-b));
+      border: 1px solid var(--morph-chim-edge);
+    }
+
+    @keyframes bannerHousePulse {
+      0%,
+      100% {
+        filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.4)) drop-shadow(0 0 6px var(--morph-banner-pulse-soft));
+      }
+
+      50% {
+        filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.4)) drop-shadow(0 0 14px var(--morph-banner-pulse-strong));
+      }
+    }
+
+    .topbar-house .morph-house--banner {
+      animation: bannerHousePulse 4s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .topbar-house .morph-house--banner {
+        animation: none;
+      }
+    }
+
+    .house-flight-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100010;
+      pointer-events: auto;
+      cursor: wait;
+      background: rgba(0, 0, 0, 0);
+      animation: houseFlightBackdrop 0.65s ease forwards;
+    }
+
+    @keyframes houseFlightBackdrop {
+      to {
+        background: #000000;
+      }
+    }
+
+    .house-flight-wrap {
+      position: fixed;
+      z-index: 100011;
+      pointer-events: none;
+      will-change: transform;
+      transform-origin: left center;
+    }
+
+    .house-flight-wrap.house-flight-wrap--with-label {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: clamp(12px, 2.8vw, 20px);
+    }
+
+    .house-flight-house-slot {
+      flex-shrink: 0;
+    }
+
+    /* Plain title beside the morph — no card or border */
+    .house-flight-plain-label {
+      margin: 0;
+      padding: 0;
+      border: none;
+      background: none;
+      box-shadow: none;
+      outline: none;
+      flex: 1 1 auto;
+      min-width: 0;
+      max-width: min(62vw, 20rem);
+      font-size: clamp(0.72rem, 2vw, 0.84rem);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      line-height: 1.35;
+      color: rgba(248, 250, 255, 0.96);
+      text-shadow:
+        0 2px 14px rgba(0, 0, 0, 0.85),
+        0 0 28px rgba(0, 0, 0, 0.45);
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+
+    .house-flight-inner.topbar-house {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      grid-column: unset;
+      grid-row: unset;
+      justify-self: unset;
+      padding: 0;
+      margin: 0;
+    }
+
+    .house-flight-scene {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 100%;
+      height: 100%;
+      perspective: 520px;
+    }
+
+    .house-flight-glow {
+      position: absolute;
+      width: min(200px, 52vw);
+      height: min(200px, 52vw);
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--morph-flight-glow), transparent 68%);
+      pointer-events: none;
+      animation: houseFlightGlowPulse 2.4s ease-in-out infinite;
+      z-index: 0;
+    }
+
+    @keyframes houseFlightGlowPulse {
+      0%,
+      100% {
+        opacity: 0.45;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.85;
+        transform: scale(1.08);
+      }
+    }
+
+    .house-flight-scale {
+      position: relative;
+      z-index: 1;
+      transform-style: preserve-3d;
+    }
+
+    /* Opening-page style assemble + settle (matches index.html rhythm, slightly compressed) */
+    @keyframes houseFlightMhRoof {
+      from {
+        opacity: 0;
+        transform: translate(-48px, -72px) rotate(42deg) scale(0.35);
+      }
+
+      to {
+        opacity: 1;
+        transform: translate(0, 0) rotate(0) scale(1);
+      }
+    }
+
+    @keyframes houseFlightMhWall {
+      from {
+        opacity: 0;
+        transform: translateY(88px) scaleY(0.12) scaleX(0.55);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scaleY(1) scaleX(1);
+      }
+    }
+
+    @keyframes houseFlightMhWingL {
+      from {
+        opacity: 0;
+        transform: translateX(-48px) rotate(-12deg) scale(0.5);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0) rotate(0) scale(1);
+      }
+    }
+
+    @keyframes houseFlightMhWingR {
+      from {
+        opacity: 0;
+        transform: translateX(48px) rotate(12deg) scale(0.5);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0) rotate(0) scale(1);
+      }
+    }
+
+    @keyframes houseFlightMhDoor {
+      from {
+        opacity: 0;
+        transform: scaleY(0.15);
+      }
+
+      to {
+        opacity: 1;
+        transform: scaleY(1);
+      }
+    }
+
+    @keyframes houseFlightMhWindow {
+      from {
+        opacity: 0;
+        transform: scale(0.3);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes houseFlightMhChimney {
+      from {
+        opacity: 0;
+        transform: translate(36px, -40px) rotate(8deg);
+      }
+
+      to {
+        opacity: 1;
+        transform: translate(0, 0) rotate(0);
+      }
+    }
+
+    @keyframes houseFlightSettle {
+      from {
+        transform: translateZ(18px) scale(1.07) rotateX(-6deg);
+      }
+
+      to {
+        transform: translateZ(0) scale(1) rotateX(0);
+      }
+    }
+
+    .house-flight-wrap .morph-house--flight:not(.morph-house--flight-open) {
+      animation: none !important;
+      filter: drop-shadow(0 8px 28px rgba(0, 0, 0, 0.55));
+    }
+
+    .house-flight-wrap .morph-house--flight.morph-house--flight-open {
+      filter: drop-shadow(0 12px 40px rgba(0, 0, 0, 0.65));
+      transform-style: preserve-3d;
+      animation: houseFlightSettle 0.85s cubic-bezier(0.22, 1, 0.36, 1) 1.05s both;
+    }
+
+    .house-flight-wrap .morph-house--flight-open .mh-roof {
+      animation: houseFlightMhRoof 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .house-flight-wrap .morph-house--flight-open .mh-wall {
+      animation: houseFlightMhWall 1.12s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+    }
+
+    .house-flight-wrap .morph-house--flight-open .mh-wing-l {
+      animation: houseFlightMhWingL 1.08s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both;
+    }
+
+    .house-flight-wrap .morph-house--flight-open .mh-wing-r {
+      animation: houseFlightMhWingR 1.08s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both;
+    }
+
+    .house-flight-wrap .morph-house--flight-open .mh-chimney {
+      animation: houseFlightMhChimney 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.44s both;
+    }
+
+    .house-flight-wrap .morph-house--flight-open .mh-door {
+      animation: houseFlightMhDoor 0.82s cubic-bezier(0.22, 1, 0.36, 1) 0.68s both;
+    }
+
+    .house-flight-wrap .morph-house--flight-open .mh-window {
+      animation: houseFlightMhWindow 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.82s both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .house-flight-overlay {
+        animation: none;
+        background: transparent;
+      }
+
+      .house-flight-glow {
+        animation: none;
+        opacity: 0.55;
+      }
+
+      .house-flight-wrap .morph-house--flight.morph-house--flight-open,
+      .house-flight-wrap .morph-house--flight-open .mh-roof,
+      .house-flight-wrap .morph-house--flight-open .mh-wall,
+      .house-flight-wrap .morph-house--flight-open .mh-wing-l,
+      .house-flight-wrap .morph-house--flight-open .mh-wing-r,
+      .house-flight-wrap .morph-house--flight-open .mh-door,
+      .house-flight-wrap .morph-house--flight-open .mh-window,
+      .house-flight-wrap .morph-house--flight-open .mh-chimney {
+        animation: none !important;
+      }
+
+      .house-flight-wrap .morph-house--flight-open .mh-roof,
+      .house-flight-wrap .morph-house--flight-open .mh-wall,
+      .house-flight-wrap .morph-house--flight-open .mh-wing-l,
+      .house-flight-wrap .morph-house--flight-open .mh-wing-r,
+      .house-flight-wrap .morph-house--flight-open .mh-door,
+      .house-flight-wrap .morph-house--flight-open .mh-window,
+      .house-flight-wrap .morph-house--flight-open .mh-chimney,
+      .house-flight-wrap .morph-house--flight.morph-house--flight-open {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .topbar-house .morph-house {
+        transform: scale(0.28);
+      }
+
+      .topbar-house {
+        height: 42px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .topbar {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .brand {
+        grid-column: 1;
+        grid-row: 1;
+        justify-self: start;
+      }
+
+      .topbar-house {
+        grid-column: 1;
+        grid-row: 2;
+        justify-self: center;
+        padding-top: 2px;
+      }
+    }
+
+    .brand-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(10, 132, 255, 0.45);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .brand small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.72rem;
+      margin-top: 2px;
+    }
+
+    .slider-section {
+      padding: 14px 18px 16px;
+      margin: 14px 16px 0;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(0, 0, 0, 0.18) 100%);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      transform: translateZ(14px);
+      box-shadow: var(--rim-light), var(--depth-float);
+      position: relative;
+      z-index: 3;
+    }
+
+    .slider-deck-stack {
+      margin: 14px 16px 18px;
+      position: relative;
+      z-index: 3;
+      transform: translateZ(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(0, 0, 0, 0.22) 100%);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      box-shadow: var(--rim-light), var(--depth-float);
+      overflow: hidden;
+    }
+
+    .slider-deck-stack .slider-section {
+      margin: 0;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      transform: none;
+      padding: 14px 18px 10px;
+    }
+
+    .slider-deck-stack .deck-live-strip {
+      margin: 6px 0 -1px;
+      padding: 0 2px 1px;
+      position: relative;
+      z-index: 6;
+    }
+
+    .deck-drawer-toggle {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 0;
+      padding: 8px 14px 11px;
+      border: none;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.32) 100%);
+      font: inherit;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      color: rgba(230, 238, 255, 0.78);
+      transition:
+        background 0.2s ease,
+        color 0.2s ease;
+    }
+
+    .deck-drawer-toggle:hover {
+      background: linear-gradient(180deg, rgba(10, 132, 255, 0.1) 0%, rgba(0, 0, 0, 0.35) 100%);
+      color: rgba(240, 248, 255, 0.92);
+    }
+
+    .deck-drawer-toggle:focus-visible {
+      outline: 2px solid rgba(100, 210, 255, 0.65);
+      outline-offset: -2px;
+    }
+
+    .deck-drawer-toggle__icon {
+      display: grid;
+      place-items: center;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slider-deck-stack.is-deck-open .deck-drawer-toggle__icon {
+      transform: rotate(180deg);
+    }
+
+    .command-deck-drawer {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slider-deck-stack.is-deck-open .command-deck-drawer {
+      grid-template-rows: 1fr;
+    }
+
+    .command-deck-drawer__inner {
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .slider-deck-stack .command-deck {
+      margin: 0;
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+      transform: none;
+      z-index: 1;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      padding: 12px 16px 18px;
+    }
+
+    .slider-section .room-slider {
+      margin-top: 0;
+    }
+
+    .habitat-strip-section {
+      margin: 12px 16px 0;
+      position: relative;
+      z-index: 3;
+      transform: translateZ(14px);
+    }
+
+    .habitat-strip-section .deck-viz.viz-scene {
+      margin-bottom: 0;
+      min-height: 0;
+      padding: 12px 14px;
+    }
+
+    .habitat-menu {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(0, 0, 0, 0.22) 100%);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      box-shadow: var(--rim-light), var(--depth-float);
+      overflow: hidden;
+    }
+
+    .habitat-menu__toggle {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0;
+      padding: 12px 16px;
+      border: none;
+      border-bottom: 1px solid transparent;
+      background: transparent;
+      font: inherit;
+      cursor: pointer;
+      color: rgba(230, 238, 255, 0.92);
+      text-align: left;
+      transition:
+        background 0.2s ease,
+        border-color 0.2s ease;
+    }
+
+    .habitat-menu.is-open .habitat-menu__toggle {
+      border-bottom-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .habitat-menu__toggle:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .habitat-menu__toggle:focus-visible {
+      outline: 2px solid rgba(100, 210, 255, 0.65);
+      outline-offset: -2px;
+    }
+
+    .habitat-menu__toggle-text {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .habitat-menu__title {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(230, 238, 255, 0.88);
+    }
+
+    .habitat-menu__summary {
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .habitat-menu__chev {
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      color: rgba(230, 238, 255, 0.55);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .habitat-menu.is-open .habitat-menu__chev {
+      transform: rotate(180deg);
+    }
+
+    .habitat-menu__panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .habitat-menu.is-open .habitat-menu__panel {
+      grid-template-rows: 1fr;
+    }
+
+    .habitat-menu__panel-inner {
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .habitat-menu__panel {
+        transition: none;
+      }
+
+      .habitat-menu__chev {
+        transition: none;
+      }
+    }
+
+    .command-deck {
+      padding: 14px 16px 18px;
+      margin: 14px 16px 18px;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: var(--radius-md);
+      background: linear-gradient(185deg, rgba(255, 255, 255, 0.05) 0%, rgba(0, 0, 0, 0.22) 100%);
+      transform: translateZ(6px);
+      box-shadow: var(--rim-light), var(--depth-slab);
+      position: relative;
+      z-index: 2;
+      overflow: visible;
+    }
+
+    .deck-live-strip {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 0;
+      margin: 0;
+      padding: 0 6px;
+      position: relative;
+      z-index: 5;
+    }
+
+    button.deck-live-bookmark {
+      appearance: none;
+      margin: 0;
+      padding: 10px 20px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-bottom: none;
+      border-radius: 14px 14px 0 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(10, 14, 22, 0.55));
+      box-shadow:
+        0 -3px 14px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      color: rgba(245, 245, 247, 0.92);
+      font: inherit;
+      text-align: center;
+      cursor: pointer;
+      min-width: 0;
+      max-width: 100%;
+      position: relative;
+      z-index: 1;
+      transition:
+        border-color 0.2s ease,
+        background 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+    }
+
+    button.deck-live-bookmark + button.deck-live-bookmark {
+      margin-left: -1px;
+    }
+
+    button.deck-live-bookmark:hover,
+    button.deck-live-bookmark:focus-visible {
+      z-index: 4;
+      border-color: rgba(255, 255, 255, 0.28);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(18, 22, 32, 0.62));
+      box-shadow:
+        0 -4px 18px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 0 0 1px rgba(255, 255, 255, 0.06);
+      outline: none;
+    }
+
+    button.deck-live-bookmark:focus-visible {
+      box-shadow:
+        0 -4px 18px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 0 0 2px rgba(100, 210, 255, 0.45);
+    }
+
+    button.deck-live-bookmark:active {
+      transform: translateY(1px);
+    }
+
+    .deck-live-bookmark__label {
+      display: block;
+      font-size: 0.58rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .deck-live-bookmark__value {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .deck-live-bookmark--time {
+      border-top: 3px solid #64d2ff;
+    }
+
+    .deck-live-bookmark--residents {
+      border-top: 3px solid #9ef5a1;
+    }
+
+    .deck-live-bookmark--shield {
+      border-top: 3px solid #ffcc66;
+    }
+
+    @media (max-width: 520px) {
+      button.deck-live-bookmark {
+        padding: 8px 12px 12px;
+      }
+
+      .deck-live-bookmark__value {
+        font-size: 0.8rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      button.deck-live-bookmark {
+        transition: none;
+      }
+
+      button.deck-live-bookmark:active {
+        transform: none;
+      }
+    }
+
+    .command-deck__row {
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      gap: 10px;
+      min-width: 0;
+      overflow: visible;
+    }
+
+    .deck-shell {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-md);
+      background: rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.1) inset,
+        0 10px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .deck-main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+      border-radius: var(--radius-md);
+    }
+
+    .scene-bookmarks {
+      flex-shrink: 0;
+      align-self: stretch;
+      width: 52px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 4px;
+      align-items: stretch;
+      position: relative;
+      z-index: 6;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-md);
+      background: linear-gradient(185deg, rgba(255, 255, 255, 0.05) 0%, rgba(0, 0, 0, 0.28) 100%);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.08) inset,
+        0 8px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    .deck-bookmark-group {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+      gap: 2px;
+    }
+
+    .deck-bookmark-group[hidden] {
+      display: none !important;
+    }
+
+    .scene-bookmarks .deck-bookmark-group > button.action-bookmark:first-of-type {
+      border-radius: 10px 10px 5px 5px;
+    }
+
+    .scene-bookmarks .deck-bookmark-group > button.action-bookmark:last-of-type {
+      border-radius: 5px 5px 10px 10px;
+    }
+
+    .scene-bookmarks .deck-bookmark-group > button.action-bookmark:not(:first-of-type):not(:last-of-type) {
+      border-radius: 5px;
+    }
+
+    button.action.action-bookmark {
+      flex: 1 1 0;
+      min-height: 0;
+      width: 100%;
+      min-width: 0;
+      padding: 4px 3px;
+      text-align: center;
+      transform: none;
+      transform-origin: center;
+      transition:
+        border-color 0.22s ease,
+        background 0.22s ease,
+        box-shadow 0.22s ease;
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.1) inset,
+        0 2px 8px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    button.action.action-bookmark .action-bookmark__short {
+      display: block;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(245, 245, 247, 0.88);
+      position: relative;
+      z-index: 1;
+    }
+
+    button.action.action-bookmark .action-bookmark__full,
+    button.action.action-bookmark .action-bookmark__desc {
+      display: none;
+    }
+
+    button.action.action-bookmark:hover,
+    button.action.action-bookmark:focus-visible {
+      transform: none;
+      border-color: rgba(255, 255, 255, 0.35);
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.14) inset,
+        0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+
+    button.action.action-bookmark--dawn {
+      border-left: 3px solid #ffcc66;
+      background: linear-gradient(135deg, rgba(255, 204, 102, 0.12), rgba(255, 255, 255, 0.06));
+    }
+
+    button.action.action-bookmark--focus {
+      border-left: 3px solid #64d2ff;
+      background: linear-gradient(135deg, rgba(100, 210, 255, 0.14), rgba(255, 255, 255, 0.05));
+    }
+
+    button.action.action-bookmark--away {
+      border-left: 3px solid #ff9f0a;
+      background: linear-gradient(135deg, rgba(255, 159, 10, 0.14), rgba(255, 255, 255, 0.05));
+    }
+
+    button.action.action-bookmark--night {
+      border-left: 3px solid #bf5af2;
+      background: linear-gradient(135deg, rgba(191, 90, 242, 0.14), rgba(255, 255, 255, 0.05));
+    }
+
+    button.action.action-bookmark--spatial {
+      border-left: 3px solid #64d2ff;
+      background: linear-gradient(135deg, rgba(100, 210, 255, 0.12), rgba(255, 255, 255, 0.05));
+    }
+
+    button.action.action-bookmark--energy {
+      border-left: 3px solid #9ef5a1;
+      background: linear-gradient(135deg, rgba(154, 245, 161, 0.12), rgba(255, 255, 255, 0.05));
+    }
+
+    button.action.action-bookmark--security {
+      border-left: 3px solid #ff6b6b;
+      background: linear-gradient(135deg, rgba(255, 107, 107, 0.12), rgba(255, 255, 255, 0.05));
+    }
+
+    button.action.action-bookmark--voice {
+      border-left: 3px solid #c4b5fd;
+      background: linear-gradient(135deg, rgba(196, 181, 253, 0.14), rgba(255, 255, 255, 0.05));
+    }
+
+    button.action.action-bookmark:active {
+      transform: none;
+    }
+
+    button.action.action-bookmark .action-bookmark__desc {
+      margin-top: 4px;
+      font-size: 0.72rem;
+      line-height: 1.35;
+      color: rgba(245, 245, 247, 0.72);
+      font-weight: 400;
+    }
+
+    .deck-hover-preview {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      display: grid;
+      place-items: center;
+      padding: clamp(16px, 4vw, 32px);
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.24s ease, visibility 0.24s ease;
+      background: radial-gradient(ellipse 85% 70% at 50% 45%, rgba(14, 16, 24, 0.94) 0%, rgba(8, 9, 14, 0.72) 62%, rgba(6, 7, 12, 0.45) 100%);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+    }
+
+    .deck-hover-preview.is-visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .deck-hover-preview__card {
+      max-width: min(380px, 100%);
+      text-align: center;
+      padding: 22px 26px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(18, 20, 30, 0.88);
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.12) inset,
+        0 20px 48px rgba(0, 0, 0, 0.45);
+    }
+
+    .deck-hover-preview__title {
+      display: block;
+      font-size: 1.15rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      margin: 0 0 10px;
+      color: rgba(248, 248, 252, 0.98);
+    }
+
+    .deck-hover-preview__desc {
+      margin: 0;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: rgba(235, 235, 245, 0.78);
+      font-weight: 400;
+    }
+
+    .deck-hover-preview--dawn .deck-hover-preview__card {
+      border-color: rgba(255, 204, 102, 0.35);
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.1) inset,
+        0 0 0 1px rgba(255, 204, 102, 0.12),
+        0 20px 48px rgba(0, 0, 0, 0.45);
+    }
+
+    .deck-hover-preview--dawn .deck-hover-preview__title {
+      color: #ffe6b3;
+    }
+
+    .deck-hover-preview--focus .deck-hover-preview__card {
+      border-color: rgba(100, 210, 255, 0.38);
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.1) inset,
+        0 0 0 1px rgba(100, 210, 255, 0.14),
+        0 20px 48px rgba(0, 0, 0, 0.45);
+    }
+
+    .deck-hover-preview--focus .deck-hover-preview__title {
+      color: #b8efff;
+    }
+
+    .deck-hover-preview--away .deck-hover-preview__card {
+      border-color: rgba(255, 159, 10, 0.38);
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.1) inset,
+        0 0 0 1px rgba(255, 159, 10, 0.14),
+        0 20px 48px rgba(0, 0, 0, 0.45);
+    }
+
+    .deck-hover-preview--away .deck-hover-preview__title {
+      color: #ffd49a;
+    }
+
+    .deck-hover-preview--night .deck-hover-preview__card {
+      border-color: rgba(191, 90, 242, 0.38);
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.1) inset,
+        0 0 0 1px rgba(191, 90, 242, 0.14),
+        0 20px 48px rgba(0, 0, 0, 0.45);
+    }
+
+    .deck-hover-preview--night .deck-hover-preview__title {
+      color: #e6c8ff;
+    }
+
+    .deck-hover-preview--spatial .deck-hover-preview__card {
+      border-color: rgba(100, 210, 255, 0.36);
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.1) inset,
+        0 0 0 1px rgba(100, 210, 255, 0.12),
+        0 20px 48px rgba(0, 0, 0, 0.45);
+    }
+
+    .deck-hover-preview--spatial .deck-hover-preview__title {
+      color: #b8efff;
+    }
+
+    .deck-hover-preview--energy .deck-hover-preview__card {
+      border-color: rgba(154, 240, 160, 0.38);
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.1) inset,
+        0 0 0 1px rgba(154, 240, 160, 0.14),
+        0 20px 48px rgba(0, 0, 0, 0.45);
+    }
+
+    .deck-hover-preview--energy .deck-hover-preview__title {
+      color: #c8f7cc;
+    }
+
+    .deck-hover-preview--security .deck-hover-preview__card {
+      border-color: rgba(255, 107, 107, 0.38);
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.1) inset,
+        0 0 0 1px rgba(255, 107, 107, 0.12),
+        0 20px 48px rgba(0, 0, 0, 0.45);
+    }
+
+    .deck-hover-preview--security .deck-hover-preview__title {
+      color: #ffc9c9;
+    }
+
+    .deck-hover-preview--voice .deck-hover-preview__card {
+      border-color: rgba(164, 120, 255, 0.4);
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.1) inset,
+        0 0 0 1px rgba(164, 120, 255, 0.14),
+        0 20px 48px rgba(0, 0, 0, 0.45);
+    }
+
+    .deck-hover-preview--voice .deck-hover-preview__title {
+      color: #ddd6ff;
+    }
+
+    @media (max-width: 520px) {
+      .command-deck__row {
+        gap: 8px;
+      }
+
+      .scene-bookmarks {
+        width: 46px;
+        padding: 3px;
+        gap: 2px;
+      }
+
+      .deck-hover-preview__card {
+        padding: 18px 20px;
+      }
+
+      .deck-hover-preview__title {
+        font-size: 1.02rem;
+      }
+
+      .deck-hover-preview__desc {
+        font-size: 0.82rem;
+      }
+    }
+
+    .deck-panes {
+      display: grid;
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr;
+      position: relative;
+      min-height: min(380px, 50vh);
+    }
+
+    .deck-pane {
+      grid-area: 1 / 1;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(12px);
+      transition:
+        opacity 0.4s ease,
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0.4s;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .deck-pane.is-active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+      z-index: 1;
+    }
+
+    @media (max-width: 640px) {
+      .deck-panes {
+        min-height: min(440px, 54vh);
+      }
+    }
+
+    .deck-tab-rail {
+      --deck-i: 0;
+      position: relative;
+      display: flex;
+      gap: 6px;
+      padding: 5px;
+      z-index: 2;
+      border-top: 1px solid var(--glass-border);
+      background: rgba(0, 0, 0, 0.22);
+      backdrop-filter: saturate(180%) blur(16px);
+      -webkit-backdrop-filter: saturate(180%) blur(16px);
+      animation: deckRailIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+    }
+
+    @keyframes deckRailIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .deck-tab-indicator {
+      position: absolute;
+      left: 5px;
+      top: 5px;
+      bottom: 5px;
+      width: calc((100% - 10px - 24px) / 5);
+      border-radius: 11px;
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.14) 0%, rgba(10, 132, 255, 0.22) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.2) inset,
+        0 0 22px rgba(10, 132, 255, 0.32);
+      transform: translateX(calc(var(--deck-i) * (100% + 6px)));
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .deck-tab {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      min-height: 52px;
+      min-width: 0;
+      display: grid;
+      place-items: center;
+      border: none;
+      border-radius: 11px;
+      background: transparent;
+      color: rgba(245, 245, 247, 0.52);
+      cursor: pointer;
+      padding: 6px;
+      transition: color 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: deckTabIconIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .deck-tab:nth-child(2) {
+      animation-delay: 0.12s;
+    }
+
+    .deck-tab:nth-child(3) {
+      animation-delay: 0.18s;
+    }
+
+    .deck-tab:nth-child(4) {
+      animation-delay: 0.24s;
+    }
+
+    .deck-tab:nth-child(5) {
+      animation-delay: 0.3s;
+    }
+
+    .deck-tab:nth-child(6) {
+      animation-delay: 0.36s;
+    }
+
+    @keyframes deckTabIconIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.88);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .deck-tab:hover {
+      color: rgba(245, 245, 247, 0.95);
+    }
+
+    .deck-tab.active {
+      color: #ffffff;
+      transform: scale(1.04);
+    }
+
+    .deck-tab:focus-visible {
+      outline: 2px solid rgba(10, 132, 255, 0.95);
+      outline-offset: 2px;
+    }
+
+    .deck-tab__hint {
+      position: absolute;
+      left: 50%;
+      bottom: 4px;
+      transform: translateX(-50%);
+      max-width: calc(100% - 6px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 0.52rem;
+      font-weight: 650;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(240, 248, 255, 0.92);
+      text-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.95),
+        0 0 10px rgba(0, 0, 0, 0.65);
+      line-height: 1;
+      opacity: 0;
+      transition: opacity 0.16s ease;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    @media (hover: hover) {
+      .deck-tab:hover .deck-tab__hint {
+        opacity: 1;
+      }
+    }
+
+    .deck-tab:focus-visible .deck-tab__hint {
+      opacity: 1;
+    }
+
+    @media (hover: none) {
+      .deck-tab:active .deck-tab__hint {
+        opacity: 1;
+      }
+    }
+
+    .deck-tab .panel-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      animation: none;
+    }
+
+    .deck-tab .panel-icon::after {
+      animation: none;
+      opacity: 0.22;
+    }
+
+    .deck-tab .icon-voice::before {
+      animation: none;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .deck-tab-rail {
+        animation: none;
+      }
+
+      .deck-tab {
+        animation: none;
+        opacity: 1;
+        transform: none;
+      }
+
+      .deck-tab.active {
+        transform: none;
+      }
+
+      .deck-tab-indicator {
+        transition-duration: 0.12s;
+      }
+
+      .deck-pane {
+        transition-duration: 0.12s;
+      }
+    }
+
+    .dropdown-body {
+      padding: 14px 16px 16px;
+      background: rgba(0, 0, 0, 0.12);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+    }
+
+    .dropdown-body .subtitle {
+      margin-top: 0;
+      margin-bottom: 10px;
+    }
+
+    .panel-icon {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--glass-border);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 1px 0 var(--glass-highlight) inset;
+      animation: iconPulse 3.5s ease-in-out infinite;
+    }
+
+    .icon-ai::before,
+    .icon-spatial::before,
+    .icon-energy::before,
+    .icon-security::before,
+    .icon-voice::before {
+      content: "";
+      position: absolute;
+    }
+
+    .icon-ai::before {
+      inset: 6px;
+      background:
+        radial-gradient(circle at 15% 22%, rgba(217, 240, 255, 0.95) 2px, transparent 3px),
+        radial-gradient(circle at 82% 20%, rgba(217, 240, 255, 0.95) 2px, transparent 3px),
+        radial-gradient(circle at 50% 50%, rgba(217, 240, 255, 0.95) 2px, transparent 3px),
+        radial-gradient(circle at 20% 82%, rgba(217, 240, 255, 0.95) 2px, transparent 3px),
+        radial-gradient(circle at 84% 80%, rgba(217, 240, 255, 0.95) 2px, transparent 3px),
+        linear-gradient(35deg, transparent 42%, rgba(217, 240, 255, 0.75) 43% 45%, transparent 46%),
+        linear-gradient(-30deg, transparent 49%, rgba(217, 240, 255, 0.75) 50% 52%, transparent 53%),
+        linear-gradient(0deg, transparent 49%, rgba(217, 240, 255, 0.65) 50% 52%, transparent 53%);
+    }
+
+    .icon-spatial::before {
+      inset: 7px;
+      border: 1px solid rgba(217, 240, 255, 0.9);
+      background:
+        linear-gradient(90deg, transparent 30%, rgba(217, 240, 255, 0.7) 30% 33%, transparent 33%),
+        linear-gradient(0deg, transparent 58%, rgba(217, 240, 255, 0.7) 58% 61%, transparent 61%),
+        linear-gradient(90deg, transparent 66%, rgba(217, 240, 255, 0.7) 66% 69%, transparent 69%);
+    }
+
+    .icon-energy::before {
+      left: 8px;
+      right: 8px;
+      top: 9px;
+      bottom: 9px;
+      border: 1px solid rgba(217, 240, 255, 0.9);
+      border-radius: 3px;
+      background:
+        linear-gradient(90deg, rgba(217, 240, 255, 0.2) 0 25%, transparent 25% 35%, rgba(217, 240, 255, 0.2) 35% 60%, transparent 60% 70%, rgba(217, 240, 255, 0.2) 70% 100%);
+    }
+
+    .icon-security::before {
+      left: 9px;
+      top: 6px;
+      width: 14px;
+      height: 18px;
+      border: 1px solid rgba(217, 240, 255, 0.9);
+      border-bottom-left-radius: 9px;
+      border-bottom-right-radius: 9px;
+      border-top-left-radius: 5px;
+      border-top-right-radius: 5px;
+      background:
+        radial-gradient(circle at 50% 52%, rgba(217, 240, 255, 0.9) 1.8px, transparent 2px),
+        linear-gradient(0deg, transparent 58%, rgba(217, 240, 255, 0.8) 58% 62%, transparent 62%);
+    }
+
+    .icon-voice::before {
+      left: 12px;
+      top: 7px;
+      width: 8px;
+      height: 12px;
+      border: 1px solid rgba(217, 240, 255, 0.9);
+      border-radius: 5px;
+      box-shadow:
+        -7px 5px 0 -6px rgba(217, 240, 255, 0.8),
+        7px 5px 0 -6px rgba(217, 240, 255, 0.8);
+      animation: waveShift 1.8s ease-in-out infinite;
+    }
+
+    .panel-icon::after {
+      content: "";
+      position: absolute;
+      inset: -120% 0 100% 0;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0));
+      animation: iconScan 3.4s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes iconPulse {
+      0%, 100% { box-shadow: 0 1px 0 var(--glass-highlight) inset; }
+      50% { box-shadow: 0 1px 0 var(--glass-highlight) inset, 0 0 16px rgba(10, 132, 255, 0.15); }
+    }
+
+    @keyframes iconScan {
+      0% { transform: translateY(-36px); opacity: 0; }
+      15% { opacity: 1; }
+      55% { opacity: 0.7; }
+      100% { transform: translateY(70px); opacity: 0; }
+    }
+
+    @keyframes waveShift {
+      0%, 100% { transform: scaleX(0.95); opacity: 0.75; }
+      50% { transform: scaleX(1.06); opacity: 1; }
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 0.77rem;
+    }
+
+    .stack {
+      display: grid;
+      gap: 14px;
+    }
+
+    button.action {
+      position: relative;
+      border: 1px solid var(--glass-border-strong);
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 1px 0 var(--glass-highlight) inset;
+    }
+
+    button.action::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, transparent 55%);
+      pointer-events: none;
+    }
+
+    button.action:not(.action-bookmark):hover {
+      transform: translateY(-1px);
+      border-color: rgba(255, 255, 255, 0.38);
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    button.action:not(.action-bookmark):active {
+      transform: translateY(0);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    button.action b {
+      display: block;
+      font-size: 0.85rem;
+      margin-bottom: 3px;
+      position: relative;
+      z-index: 1;
+      font-weight: 600;
+    }
+
+    button.action span {
+      color: rgba(245, 245, 247, 0.72);
+      font-size: 0.75rem;
+      position: relative;
+      z-index: 1;
+      transition: color 0.2s ease;
+    }
+
+    button.action:hover span,
+    button.action:focus-visible span {
+      color: rgba(245, 245, 247, 0.92);
+    }
+
+    .room-edition-bar {
+      margin-top: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--glass-border);
+      background: rgba(0, 0, 0, 0.18);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 1px 0 var(--glass-highlight) inset;
+    }
+
+    .room-edition-bar > span {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(245, 245, 247, 0.55);
+    }
+
+    .room-edition-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .edition-tab {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(245, 245, 247, 0.82);
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2) inset;
+    }
+
+    .edition-tab:hover {
+      border-color: rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    .edition-tab.active {
+      border-color: rgba(10, 132, 255, 0.55);
+      background: rgba(10, 132, 255, 0.18);
+      color: #eaf6ff;
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.28) inset,
+        0 0 0 1px rgba(10, 132, 255, 0.2);
+    }
+
+    .room-slider {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .slider-nav {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 1.1rem;
+      line-height: 1;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 1px 0 var(--glass-highlight) inset;
+    }
+
+    .slider-nav:hover {
+      border-color: rgba(255, 255, 255, 0.38);
+      background: rgba(255, 255, 255, 0.22);
+      transform: scale(1.04);
+    }
+
+    .slider-nav:active {
+      transform: scale(0.98);
+    }
+
+    .slider-viewport {
+      overflow: hidden;
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      background: rgba(0, 0, 0, 0.2);
+      min-height: 152px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 1px 0 var(--glass-highlight) inset;
+    }
+
+    .slider-track {
+      display: flex;
+      transition: transform 300ms ease;
+    }
+
+    .room-slide {
+      min-width: 100%;
+      padding: 8px;
+      position: relative;
+    }
+
+    .room-visual {
+      width: 100%;
+      height: 170px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--glass-border);
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      align-items: end;
+      padding: 10px;
+      cursor: pointer;
+      box-shadow: 0 1px 0 var(--glass-highlight) inset;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .room-visual:hover {
+      transform: scale(1.01);
+      border-color: rgba(255, 255, 255, 0.34);
+      box-shadow:
+        0 1px 0 var(--glass-highlight) inset,
+        0 20px 50px rgba(0, 0, 0, 0.28);
+    }
+
+    .room-visual:hover .room-photo {
+      filter: saturate(1.08) contrast(1.03) brightness(1);
+    }
+
+    .room-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: saturate(1.05) contrast(1.02) brightness(0.92);
+      transition: filter 0.25s ease;
+    }
+
+    .room-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.38) 0%, transparent 58%);
+      transition: background 0.25s ease;
+      pointer-events: none;
+    }
+
+    .room-visual::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, transparent 40%);
+      pointer-events: none;
+    }
+
+    .room-visual h3 {
+      margin: 0;
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #ffffff;
+      z-index: 1;
+      line-height: 1.25;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .room-visual p {
+      margin: 4px 0 0;
+      color: #f0f4ff;
+      font-size: 0.74rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      line-height: 1.35;
+      z-index: 1;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.26s ease, transform 0.26s ease;
+    }
+
+    .room-meta {
+      position: relative;
+      z-index: 1;
+      max-width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      background: rgba(8, 10, 18, 0.88);
+      backdrop-filter: saturate(160%) blur(18px);
+      -webkit-backdrop-filter: saturate(160%) blur(18px);
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.12) inset,
+        0 8px 24px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(10px);
+      transition:
+        opacity 0.22s ease,
+        transform 0.22s ease,
+        background 0.22s ease,
+        border-color 0.22s ease,
+        box-shadow 0.22s ease;
+    }
+
+    .room-visual:hover .room-meta h3,
+    .room-visual:focus-within .room-meta h3,
+    .room-visual:hover .room-meta p,
+    .room-visual:focus-within .room-meta p {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .room-visual:hover .room-meta,
+    .room-visual:focus-within .room-meta {
+      opacity: 1;
+      transform: translateY(0);
+      background: rgba(6, 8, 16, 0.94);
+      border-color: rgba(255, 255, 255, 0.48);
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.16) inset,
+        0 10px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    .room-visual:hover .room-overlay,
+    .room-visual:focus-within .room-overlay {
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.68) 0%, rgba(0, 0, 0, 0.2) 44%, transparent 70%);
+    }
+
+    .room-visual:focus-visible {
+      outline: 3px solid rgba(10, 132, 255, 0.95);
+      outline-offset: 2px;
+    }
+
+    @media (hover: none) {
+      .room-meta {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .room-visual h3,
+      .room-visual p {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .room-overlay {
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.18) 42%, transparent 68%);
+      }
+    }
+
+    .room-tab-rail {
+      --tab-i: 0;
+      position: relative;
+      display: flex;
+      gap: 6px;
+      margin-top: 12px;
+      padding: 5px;
+      border-radius: 16px;
+      border: 1px solid var(--glass-border);
+      background: rgba(0, 0, 0, 0.22);
+      backdrop-filter: saturate(180%) blur(16px);
+      -webkit-backdrop-filter: saturate(180%) blur(16px);
+      box-shadow:
+        0 1px 0 var(--glass-highlight) inset,
+        0 12px 40px rgba(0, 0, 0, 0.25);
+      animation: roomTabRailIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes roomTabRailIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .room-tab-indicator {
+      position: absolute;
+      left: 5px;
+      top: 5px;
+      bottom: 5px;
+      width: calc((100% - 10px - 18px) / 4);
+      border-radius: 11px;
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.16) 0%, rgba(10, 132, 255, 0.22) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.25) inset,
+        0 0 24px rgba(10, 132, 255, 0.35);
+      transform: translateX(calc(var(--tab-i) * (100% + 6px)));
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .room-tab {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      min-height: 48px;
+      min-width: 0;
+      display: grid;
+      place-items: center;
+      border: none;
+      border-radius: 11px;
+      background: transparent;
+      color: rgba(245, 245, 247, 0.55);
+      cursor: pointer;
+      padding: 8px;
+      transition: color 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: roomTabIconIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .room-tab:nth-child(2) {
+      animation-delay: 0.06s;
+    }
+
+    .room-tab:nth-child(3) {
+      animation-delay: 0.12s;
+    }
+
+    .room-tab:nth-child(4) {
+      animation-delay: 0.18s;
+    }
+
+    .room-tab:nth-child(5) {
+      animation-delay: 0.24s;
+    }
+
+    @keyframes roomTabIconIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.88);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .room-tab svg {
+      width: 24px;
+      height: 24px;
+      display: block;
+    }
+
+    .room-tab:hover {
+      color: rgba(245, 245, 247, 0.92);
+    }
+
+    .room-tab.active {
+      color: #ffffff;
+      transform: scale(1.04);
+    }
+
+    .room-tab:focus-visible {
+      outline: 2px solid rgba(10, 132, 255, 0.9);
+      outline-offset: 2px;
+    }
+
+    .room-tab:active:not(.active) {
+      transform: scale(0.96);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .room-tab-rail,
+      .room-tab {
+        animation: none;
+      }
+
+      .room-tab-indicator {
+        transition-duration: 0.12s;
+      }
+    }
+
+    .home-map {
+      margin-top: 12px;
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .room {
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      min-height: 88px;
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 1px 0 var(--glass-highlight) inset;
+      transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+    }
+
+    .room:hover {
+      border-color: rgba(255, 255, 255, 0.22);
+      box-shadow:
+        0 1px 0 var(--glass-highlight) inset,
+        0 0 0 1px rgba(100, 210, 255, 0.12);
+    }
+
+    .room h3 {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .room p {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 0.72rem;
+      line-height: 1.4;
+    }
+
+    .room .badge {
+      display: inline-block;
+      margin-top: 7px;
+      font-size: 0.68rem;
+      border-radius: 999px;
+      padding: 3px 7px;
+      border: 1px solid transparent;
+    }
+
+    .badge.ok {
+      color: var(--green);
+      border-color: rgba(48, 209, 88, 0.35);
+      background: rgba(48, 209, 88, 0.12);
+    }
+
+    .badge.warn {
+      color: #ffd60a;
+      border-color: rgba(255, 214, 10, 0.35);
+      background: rgba(255, 214, 10, 0.1);
+    }
+
+    .stat-grid {
+      margin-top: 10px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .metric {
+      padding: 10px 12px;
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 1px 0 var(--glass-highlight) inset;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .metric:hover {
+      border-color: rgba(255, 255, 255, 0.2);
+      box-shadow:
+        0 1px 0 var(--glass-highlight) inset,
+        0 0 0 1px rgba(100, 210, 255, 0.1);
+    }
+
+    .metric .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .metric strong {
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .metric small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.7rem;
+      margin-top: 2px;
+    }
+
+    .stat-viz {
+      position: relative;
+    }
+
+    .metric > div > .stat-viz,
+    .metric > div > .stat-viz-row {
+      margin-top: 10px;
+    }
+
+    .stat-viz-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .stat-viz-row .stat-viz {
+      margin-top: 0;
+    }
+
+    .stat-viz--ring {
+      --stat-c: 125.664;
+      width: 56px;
+      height: 56px;
+      flex-shrink: 0;
+    }
+
+    .stat-viz--ring .stat-viz__halo {
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        hsla(var(--stat-hue, 200), 88%, 58%, 0.22) 95deg,
+        transparent 200deg,
+        hsla(var(--stat-hue, 200), 88%, 58%, 0.12) 300deg,
+        transparent 360deg
+      );
+      animation: statHaloSpin 8s linear infinite;
+      pointer-events: none;
+    }
+
+    .stat-viz--ring .stat-viz__svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      z-index: 1;
+    }
+
+    .stat-viz__track {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.1);
+      stroke-width: 5;
+    }
+
+    .stat-viz__arc {
+      fill: none;
+      stroke: hsl(var(--stat-hue, 200), 82%, 64%);
+      stroke-width: 5;
+      stroke-linecap: round;
+      stroke-dasharray: var(--stat-c);
+      stroke-dashoffset: calc(var(--stat-c) * (1 - var(--stat-pct) / 100));
+      filter: drop-shadow(0 0 5px hsla(var(--stat-hue, 200), 85%, 55%, 0.35));
+      animation: statArcPulse 2.5s ease-in-out infinite;
+    }
+
+    @keyframes statHaloSpin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes statArcPulse {
+      0%,
+      100% {
+        opacity: 0.88;
+        filter: drop-shadow(0 0 4px hsla(var(--stat-hue, 200), 85%, 55%, 0.3));
+      }
+
+      50% {
+        opacity: 1;
+        filter: drop-shadow(0 0 12px hsla(var(--stat-hue, 200), 90%, 62%, 0.65));
+      }
+    }
+
+    .stat-viz--spark {
+      flex: 1 1 100px;
+      min-width: 96px;
+      height: 44px;
+      border-radius: var(--radius-sm);
+      padding: 4px 6px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .stat-viz--spark .stat-viz__bars {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 3px;
+      height: 100%;
+    }
+
+    .stat-viz--spark .stat-viz__bars i {
+      flex: 1;
+      min-width: 3px;
+      max-width: 8px;
+      border-radius: 3px 3px 1px 1px;
+      background: linear-gradient(180deg, hsl(var(--stat-hue, 200), 78%, 58%), hsla(var(--stat-hue, 200), 65%, 42%, 0.15));
+      transform-origin: 50% 100%;
+      animation: statSparkWave 1.15s ease-in-out infinite;
+    }
+
+    .stat-viz--spark .stat-viz__bars i:nth-child(1) {
+      height: 38%;
+      animation-delay: 0s;
+    }
+
+    .stat-viz--spark .stat-viz__bars i:nth-child(2) {
+      height: 62%;
+      animation-delay: 0.06s;
+    }
+
+    .stat-viz--spark .stat-viz__bars i:nth-child(3) {
+      height: 48%;
+      animation-delay: 0.12s;
+    }
+
+    .stat-viz--spark .stat-viz__bars i:nth-child(4) {
+      height: 78%;
+      animation-delay: 0.18s;
+    }
+
+    .stat-viz--spark .stat-viz__bars i:nth-child(5) {
+      height: 55%;
+      animation-delay: 0.24s;
+    }
+
+    .stat-viz--spark .stat-viz__bars i:nth-child(6) {
+      height: 88%;
+      animation-delay: 0.3s;
+    }
+
+    .stat-viz--spark .stat-viz__bars i:nth-child(7) {
+      height: 52%;
+      animation-delay: 0.36s;
+    }
+
+    .stat-viz--spark .stat-viz__bars i:nth-child(8) {
+      height: 70%;
+      animation-delay: 0.42s;
+    }
+
+    .stat-viz--spark .stat-viz__bars i:nth-child(9) {
+      height: 44%;
+      animation-delay: 0.48s;
+    }
+
+    .stat-viz--spark .stat-viz__bars i:nth-child(10) {
+      height: 92%;
+      animation-delay: 0.54s;
+    }
+
+    .stat-viz--spark .stat-viz__bars i:nth-child(11) {
+      height: 58%;
+      animation-delay: 0.6s;
+    }
+
+    .stat-viz--spark .stat-viz__bars i:nth-child(12) {
+      height: 36%;
+      animation-delay: 0.66s;
+    }
+
+    @keyframes statSparkWave {
+      0%,
+      100% {
+        transform: scaleY(0.82);
+        opacity: 0.75;
+      }
+
+      50% {
+        transform: scaleY(1);
+        opacity: 1;
+      }
+    }
+
+    .value {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .danger {
+      color: var(--danger);
+    }
+
+    .green {
+      color: var(--green);
+    }
+
+    .cyan {
+      color: var(--cyan);
+    }
+
+    .deck-viz {
+      position: relative;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--glass-border);
+      background: linear-gradient(165deg, rgba(0, 0, 0, 0.38) 0%, rgba(14, 18, 32, 0.72) 100%);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      overflow: hidden;
+      min-height: 118px;
+    }
+
+    .deck-viz::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 90% 55% at 50% -10%, rgba(10, 132, 255, 0.14), transparent 55%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .deck-viz::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -42%;
+      height: 44%;
+      background: linear-gradient(to bottom, rgba(120, 230, 255, 0.26), rgba(120, 230, 255, 0));
+      opacity: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .deck-viz.deck-viz--animate::after {
+      animation: deckScanSweep 1.45s ease forwards;
+    }
+
+    @keyframes deckScanSweep {
+      0% {
+        transform: translateY(0);
+        opacity: 0.88;
+      }
+
+      65% {
+        opacity: 0.28;
+      }
+
+      100% {
+        transform: translateY(320%);
+        opacity: 0;
+      }
+    }
+
+    @keyframes deckMaterialize {
+      from {
+        opacity: 0;
+        transform: scale(0.96) translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    @keyframes deckSubtitleIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes deckShieldBreath {
+      0%,
+      100% {
+        box-shadow: 0 0 0 rgba(100, 210, 255, 0);
+      }
+
+      50% {
+        box-shadow:
+          0 0 0 1px rgba(100, 210, 255, 0.12),
+          0 0 32px rgba(100, 210, 255, 0.22);
+      }
+    }
+
+    .deck-viz > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .deck-viz--animate .viz-icon-tile,
+    .deck-viz--animate .viz-habitat-cell,
+    .deck-viz--animate .viz-energy-cell,
+    .deck-viz--animate .viz-icon-shield,
+    .deck-viz--animate .viz-security-side,
+    .deck-viz--animate .viz-voice-label,
+    .deck-viz--animate .viz-voice-row {
+      animation: deckMaterialize 0.78s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .deck-viz--animate .viz-icon-tile:nth-child(1) {
+      animation-delay: 0.05s;
+    }
+
+    .deck-viz--animate .viz-icon-tile:nth-child(2) {
+      animation-delay: 0.12s;
+    }
+
+    .deck-viz--animate .viz-icon-tile:nth-child(3) {
+      animation-delay: 0.19s;
+    }
+
+    .deck-viz--animate .viz-icon-tile:nth-child(4) {
+      animation-delay: 0.26s;
+    }
+
+    .deck-viz--animate .viz-habitat-cell:nth-child(1) {
+      animation-delay: 0.06s;
+    }
+
+    .deck-viz--animate .viz-habitat-cell:nth-child(2) {
+      animation-delay: 0.14s;
+    }
+
+    .deck-viz--animate .viz-habitat-cell:nth-child(3) {
+      animation-delay: 0.22s;
+    }
+
+    .deck-viz--animate .viz-habitat-cell:nth-child(4) {
+      animation-delay: 0.3s;
+    }
+
+    .deck-viz--animate .viz-energy-cell:nth-child(1) {
+      animation-delay: 0.06s;
+    }
+
+    .deck-viz--animate .viz-energy-cell:nth-child(2) {
+      animation-delay: 0.14s;
+    }
+
+    .deck-viz--animate .viz-energy-cell:nth-child(3) {
+      animation-delay: 0.22s;
+    }
+
+    .deck-viz--animate .viz-energy-cell:nth-child(4) {
+      animation-delay: 0.3s;
+    }
+
+    .deck-viz--animate .viz-icon-shield {
+      animation-delay: 0.04s;
+    }
+
+    .deck-viz--animate .viz-security-side {
+      animation-delay: 0.12s;
+    }
+
+    .deck-viz--animate .viz-voice-label {
+      animation-delay: 0.05s;
+    }
+
+    .deck-viz--animate .viz-voice-row {
+      animation-delay: 0.14s;
+    }
+
+    .deck-pane.is-active .dropdown-body > .subtitle {
+      animation: deckSubtitleIn 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+    }
+
+    .dropdown-body--animate .stat-grid .metric,
+    .dropdown-body--animate .home-map .room {
+      animation: deckMaterialize 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .dropdown-body--animate .stat-grid .metric:nth-child(1) {
+      animation-delay: 0.34s;
+    }
+
+    .dropdown-body--animate .stat-grid .metric:nth-child(2) {
+      animation-delay: 0.42s;
+    }
+
+    .dropdown-body--animate .stat-grid .metric:nth-child(3) {
+      animation-delay: 0.5s;
+    }
+
+    .dropdown-body--animate .stat-grid .metric:nth-child(4) {
+      animation-delay: 0.58s;
+    }
+
+    .dropdown-body--animate .home-map .room:nth-child(1) {
+      animation-delay: 0.34s;
+    }
+
+    .dropdown-body--animate .home-map .room:nth-child(2) {
+      animation-delay: 0.42s;
+    }
+
+    .dropdown-body--animate .home-map .room:nth-child(3) {
+      animation-delay: 0.5s;
+    }
+
+    .dropdown-body--animate .home-map .room:nth-child(4) {
+      animation-delay: 0.58s;
+    }
+
+    .deck-pane.is-active .deck-viz:not(.deck-viz--animate) .viz-icon-shield:not(.viz-alert) {
+      animation: deckShieldBreath 3.2s ease-in-out infinite;
+    }
+
+    .viz-scene {
+      min-height: 0;
+    }
+
+    .viz-icon-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .viz-icon-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .viz-icon-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      padding: 10px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(0, 0, 0, 0.22);
+    }
+
+    .viz-icon-frame {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #64d2ff;
+      animation: vizIconFrameGlow 2.8s ease-in-out infinite;
+    }
+
+    .viz-icon-tile:nth-child(1) .viz-icon-frame {
+      color: #9dffd9;
+      animation-delay: 0s;
+    }
+
+    .viz-icon-tile:nth-child(2) .viz-icon-frame {
+      color: #ffd60a;
+      animation-delay: 0.25s;
+    }
+
+    .viz-icon-tile:nth-child(3) .viz-icon-frame {
+      color: #64d2ff;
+      animation-delay: 0.12s;
+    }
+
+    .viz-icon-tile:nth-child(4) .viz-icon-frame {
+      color: #bf5af2;
+      animation-delay: 0.38s;
+    }
+
+    .viz-icon-frame svg {
+      width: 24px;
+      height: 24px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.65;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .viz-icon-label {
+      font-size: 0.58rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .viz-icon-val {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    @keyframes vizIconFrameGlow {
+      0%,
+      100% {
+        box-shadow: 0 0 0 transparent;
+      }
+
+      50% {
+        box-shadow: 0 0 14px rgba(100, 210, 255, 0.22);
+      }
+    }
+
+    .viz-habitat {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 560px) {
+      .viz-habitat {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .viz-habitat-cell {
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(0, 0, 0, 0.25);
+      padding: 10px 8px;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .viz-habitat-cell .viz-icon-frame {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      animation: vizIconFrameGlow 2.8s ease-in-out infinite;
+    }
+
+    .viz-habitat-cell .viz-icon-frame svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .viz-habitat-cell:nth-child(1) .viz-icon-frame {
+      color: #64d2ff;
+      animation-delay: 0s;
+    }
+
+    .viz-habitat-cell:nth-child(2) .viz-icon-frame {
+      color: #ffd60a;
+      animation-delay: 0.2s;
+    }
+
+    .viz-habitat-cell:nth-child(3) .viz-icon-frame {
+      color: #bf5af2;
+      animation-delay: 0.35s;
+    }
+
+    .viz-habitat-cell:nth-child(4) .viz-icon-frame {
+      color: #30d158;
+      animation-delay: 0.5s;
+    }
+
+    .viz-habitat-cell b {
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: rgba(245, 245, 247, 0.78);
+    }
+
+    .viz-habitat-pulse {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.55;
+      animation: vizDotPulse 1.8s ease-in-out infinite;
+    }
+
+    .viz-habitat-cell:nth-child(1) .viz-habitat-pulse {
+      color: #64d2ff;
+    }
+
+    .viz-habitat-cell:nth-child(2) .viz-habitat-pulse {
+      color: #ffd60a;
+      animation-delay: 0.2s;
+    }
+
+    .viz-habitat-cell:nth-child(3) .viz-habitat-pulse {
+      color: #bf5af2;
+      animation-delay: 0.35s;
+    }
+
+    .viz-habitat-cell:nth-child(4) .viz-habitat-pulse {
+      color: #30d158;
+      animation-delay: 0.5s;
+    }
+
+    @keyframes vizDotPulse {
+      0%,
+      100% {
+        transform: scale(1);
+        opacity: 0.45;
+      }
+
+      50% {
+        transform: scale(1.25);
+        opacity: 1;
+      }
+    }
+
+    .viz-energy-board {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .viz-energy-board {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .viz-energy-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      padding: 10px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(0, 0, 0, 0.22);
+    }
+
+    .viz-energy-cell .viz-icon-frame {
+      width: 42px;
+      height: 42px;
+      animation: vizIconFrameGlow 2.8s ease-in-out infinite;
+    }
+
+    .viz-energy-cell:nth-child(1) .viz-icon-frame {
+      color: #30d158;
+      animation-delay: 0s;
+    }
+
+    .viz-energy-cell:nth-child(2) .viz-icon-frame {
+      color: #64d2ff;
+      animation-delay: 0.18s;
+    }
+
+    .viz-energy-cell:nth-child(3) .viz-icon-frame {
+      color: #ff9f0a;
+      animation-delay: 0.32s;
+    }
+
+    .viz-energy-cell:nth-child(4) .viz-icon-frame {
+      color: #ff6b6b;
+      animation-delay: 0.46s;
+    }
+
+    .viz-energy-cell .viz-icon-val {
+      font-size: 0.78rem;
+    }
+
+    .viz-energy-cell .viz-icon-label {
+      font-size: 0.54rem;
+    }
+
+    .viz-security {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px;
+      align-items: center;
+    }
+
+    @media (max-width: 560px) {
+      .viz-security {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .viz-icon-shield {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      margin: 0 auto;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: radial-gradient(circle at 50% 38%, rgba(100, 210, 255, 0.12), rgba(0, 0, 0, 0.5) 70%);
+      display: grid;
+      place-items: center;
+      color: #64d2ff;
+      transition: border-color 0.45s ease, box-shadow 0.45s ease, color 0.45s ease;
+    }
+
+    .viz-icon-shield svg {
+      width: 52px;
+      height: 52px;
+      stroke: currentColor;
+      fill: rgba(100, 210, 255, 0.08);
+      stroke-width: 1.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .viz-icon-shield.viz-alert {
+      border-color: rgba(255, 69, 58, 0.55);
+      color: #ff8a80;
+      box-shadow:
+        0 0 0 1px rgba(255, 69, 58, 0.18),
+        0 0 28px rgba(255, 69, 58, 0.28);
+    }
+
+    .viz-icon-shield.viz-alert svg {
+      fill: rgba(255, 69, 58, 0.12);
+    }
+
+    .viz-security-side {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .viz-security-icon-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(0, 0, 0, 0.28);
+    }
+
+    .viz-security-icon-row .viz-icon-frame {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      animation: vizIconFrameGlow 3s ease-in-out infinite;
+      color: #64d2ff;
+    }
+
+    .viz-security-icon-row:nth-child(2) .viz-icon-frame {
+      animation-delay: 0.22s;
+    }
+
+    .viz-security-icon-row .viz-icon-frame svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .viz-security-icon-row p {
+      margin: 0;
+      font-size: 0.68rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .viz-security-icon-row strong {
+      display: block;
+      font-size: 0.58rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(245, 245, 247, 0.55);
+      margin-bottom: 2px;
+    }
+
+    .viz-voice-pulse .viz-voice-bars span {
+      animation-duration: 0.42s !important;
+    }
+
+    .viz-voice {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .viz-voice-label {
+      font-size: 0.62rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .viz-voice-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(0, 0, 0, 0.32);
+    }
+
+    .viz-voice-row .viz-icon-frame {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      color: #bf5af2;
+      animation: vizIconFrameGlow 2.8s ease-in-out infinite;
+      animation-delay: 0.12s;
+    }
+
+    .viz-voice-row .viz-icon-frame svg {
+      width: 26px;
+      height: 26px;
+    }
+
+    .viz-voice-bars {
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 5px;
+      height: 44px;
+    }
+
+    .viz-voice-bars span {
+      width: 5px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, rgba(191, 90, 242, 0.35), rgba(100, 210, 255, 0.9));
+      opacity: 0.85;
+      animation: vizVoiceBar 1.1s ease-in-out infinite;
+    }
+
+    .viz-voice-bars span:nth-child(1) {
+      height: 38%;
+      animation-delay: 0s;
+    }
+
+    .viz-voice-bars span:nth-child(2) {
+      height: 62%;
+      animation-delay: 0.08s;
+    }
+
+    .viz-voice-bars span:nth-child(3) {
+      height: 48%;
+      animation-delay: 0.16s;
+    }
+
+    .viz-voice-bars span:nth-child(4) {
+      height: 78%;
+      animation-delay: 0.24s;
+    }
+
+    .viz-voice-bars span:nth-child(5) {
+      height: 52%;
+      animation-delay: 0.32s;
+    }
+
+    .viz-voice-bars span:nth-child(6) {
+      height: 68%;
+      animation-delay: 0.4s;
+    }
+
+    .viz-voice-bars span:nth-child(7) {
+      height: 44%;
+      animation-delay: 0.48s;
+    }
+
+    @keyframes vizVoiceBar {
+      0%,
+      100% {
+        transform: scaleY(1);
+        opacity: 0.75;
+      }
+
+      50% {
+        transform: scaleY(1.12);
+        opacity: 1;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .viz-icon-frame,
+      .viz-habitat-pulse,
+      .viz-voice-bars span {
+        animation: none !important;
+      }
+
+      .viz-voice-bars span {
+        opacity: 0.9;
+      }
+
+      .deck-viz::after {
+        animation: none !important;
+        opacity: 0 !important;
+      }
+
+      .deck-pane.is-active .dropdown-body > .subtitle {
+        animation: none !important;
+      }
+
+      .deck-pane.is-active .deck-viz:not(.deck-viz--animate) .viz-icon-shield:not(.viz-alert) {
+        animation: none !important;
+      }
+
+      .deck-viz--animate .viz-icon-tile,
+      .deck-viz--animate .viz-habitat-cell,
+      .deck-viz--animate .viz-energy-cell,
+      .deck-viz--animate .viz-icon-shield,
+      .deck-viz--animate .viz-security-side,
+      .deck-viz--animate .viz-voice-label,
+      .deck-viz--animate .viz-voice-row {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+
+      .stat-viz--ring .stat-viz__halo {
+        animation: none !important;
+        transform: none !important;
+      }
+
+      .stat-viz__arc {
+        animation: none !important;
+      }
+
+      .stat-viz--spark .stat-viz__bars i {
+        animation: none !important;
+        opacity: 0.92 !important;
+        transform: none !important;
+      }
+
+      .dropdown-body--animate .stat-grid .metric,
+      .dropdown-body--animate .home-map .room {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+
+    .footer {
+      margin: 0 16px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-md);
+      padding: 12px 18px 16px;
+      color: var(--muted);
+      font-size: 0.72rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(0, 0, 0, 0.2) 100%);
+      backdrop-filter: var(--blur);
+      -webkit-backdrop-filter: var(--blur);
+      transform: translateZ(10px);
+      box-shadow: var(--rim-light), var(--depth-slab);
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body {
+        perspective: none;
+      }
+
+      .dashboard {
+        transform: none;
+        transition: none;
+      }
+
+      .topbar,
+      .habitat-strip-section,
+      .slider-section,
+      .slider-deck-stack,
+      .command-deck,
+      .footer {
+        transform: none;
+      }
+
+      .command-deck-drawer {
+        transition: none !important;
+      }
+
+      .deck-drawer-toggle__icon {
+        transition: none !important;
+      }
+
+      button.action.action-bookmark,
+      button.action.action-bookmark:hover,
+      button.action.action-bookmark:focus-visible {
+        transform: none;
+        transition: none;
+      }
+
+      .deck-hover-preview {
+        transition: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      body {
+        display: grid;
+        place-items: start center;
+        align-content: start;
+        padding:
+          max(12px, env(safe-area-inset-top))
+          max(10px, env(safe-area-inset-right))
+          max(18px, env(safe-area-inset-bottom))
+          max(10px, env(safe-area-inset-left));
+      }
+
+      .dashboard {
+        width: 100%;
+        justify-self: center;
+        border-radius: clamp(12px, 3vw, var(--radius-lg));
+      }
+
+      .topbar {
+        padding-inline: clamp(10px, 4vw, 22px);
+      }
+
+      .brand {
+        gap: clamp(8px, 2.5vw, 12px);
+      }
+
+      .brand h1 {
+        font-size: clamp(0.78rem, 3.8vw, 1rem);
+        line-height: 1.28;
+      }
+
+      .brand small {
+        font-size: 0.68rem;
+      }
+
+      .habitat-strip-section,
+      .slider-deck-stack,
+      .footer {
+        margin-left: clamp(8px, 2.8vw, 14px);
+        margin-right: clamp(8px, 2.8vw, 14px);
+      }
+
+      .slider-section {
+        margin-left: clamp(8px, 2.8vw, 14px);
+        margin-right: clamp(8px, 2.8vw, 14px);
+        padding-inline: clamp(10px, 3.2vw, 18px);
+      }
+
+      .slider-deck-stack .slider-section {
+        padding-inline: clamp(10px, 3.2vw, 18px);
+      }
+
+      .command-deck {
+        margin-inline: clamp(8px, 2.6vw, 14px);
+        padding-inline: clamp(10px, 3vw, 16px);
+      }
+
+      .room-visual {
+        height: clamp(148px, 44vw, 190px);
+      }
+
+      .slider-nav {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .room-tab {
+        min-height: 44px;
+        padding: 6px 4px;
+      }
+
+      .room-tab svg {
+        width: 22px;
+        height: 22px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      body {
+        perspective: 1200px;
+        perspective-origin: 50% 12%;
+        padding-top: max(10px, env(safe-area-inset-top));
+        padding-bottom: max(14px, env(safe-area-inset-bottom));
+        padding-left: max(8px, env(safe-area-inset-left));
+        padding-right: max(8px, env(safe-area-inset-right));
+      }
+
+      .dashboard {
+        transform: none;
+      }
+
+      .habitat-strip-section,
+      .slider-deck-stack,
+      .footer {
+        margin-left: 10px;
+        margin-right: 10px;
+      }
+    }
+
+    @media (max-width: 980px) {
+      .home-map {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      .home-map {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ─── Edition chrome (whole-dashboard ambience via tabs above sliders) ─── */
+
+    /* 90s · Neon (neon1985) — magenta / cyan nightclub chrome */
+    body.dashboard-edition-neon1985 {
+      --accent: #ff2d95;
+      --cyan: #22f2ff;
+      --glass-border: rgba(34, 242, 255, 0.22);
+      --glass-border-strong: rgba(255, 61, 166, 0.42);
+      --glass-highlight: rgba(34, 242, 255, 0.35);
+      --muted: rgba(205, 236, 255, 0.58);
+    }
+
+    body.dashboard-edition-neon1985 {
+      background:
+        radial-gradient(ellipse 100% 85% at 8% -30%, rgba(255, 31, 169, 0.2), transparent 58%),
+        radial-gradient(ellipse 80% 65% at 95% 8%, rgba(34, 242, 255, 0.14), transparent 52%),
+        radial-gradient(ellipse 55% 50% at 50% 100%, rgba(120, 0, 200, 0.12), transparent 55%),
+        linear-gradient(180deg, #0a0520 0%, #070416 52%, #040210 100%) !important;
+    }
+
+    body.dashboard-edition-neon1985 .dashboard {
+      background:
+        repeating-linear-gradient(
+          -12deg,
+          transparent,
+          transparent 16px,
+          rgba(255, 45, 200, 0.03) 16px,
+          rgba(255, 45, 200, 0.03) 17px
+        ),
+        repeating-linear-gradient(
+          12deg,
+          transparent,
+          transparent 18px,
+          rgba(34, 242, 255, 0.035) 18px,
+          rgba(34, 242, 255, 0.035) 19px
+        ),
+        linear-gradient(168deg, rgba(48, 10, 64, 0.55) 0%, rgba(16, 6, 40, 0.92) 48%, rgba(8, 4, 28, 0.98) 100%);
+      border-color: rgba(34, 242, 255, 0.38);
+      box-shadow:
+        0 0 0 1px rgba(255, 45, 200, 0.18),
+        var(--rim-light),
+        0 0 48px rgba(255, 45, 200, 0.12),
+        0 0 72px rgba(34, 242, 255, 0.08),
+        0 28px 64px rgba(0, 0, 0, 0.55);
+    }
+
+    body.dashboard-edition-neon1985 .topbar {
+      border-bottom-color: rgba(34, 242, 255, 0.28);
+      background: linear-gradient(180deg, rgba(80, 20, 90, 0.35) 0%, rgba(16, 8, 38, 0.55) 100%);
+    }
+
+    body.dashboard-edition-neon1985 .brand h1 {
+      text-shadow:
+        0 0 6px rgba(34, 242, 255, 0.55),
+        0 0 18px rgba(255, 45, 200, 0.45),
+        0 0 32px rgba(255, 45, 200, 0.2);
+    }
+
+    body.dashboard-edition-neon1985 .brand small {
+      color: rgba(180, 250, 255, 0.65);
+    }
+
+    body.dashboard-edition-neon1985 .brand-dot {
+      background: linear-gradient(145deg, #ff2d95, #22f2ff);
+      box-shadow:
+        0 0 12px rgba(255, 45, 200, 0.65),
+        0 0 24px rgba(34, 242, 255, 0.35);
+    }
+
+    body.dashboard-edition-neon1985 .room-edition-bar {
+      border-color: rgba(255, 61, 166, 0.35);
+      background: rgba(20, 4, 36, 0.55);
+      box-shadow:
+        0 0 24px rgba(255, 45, 200, 0.08),
+        0 1px 0 rgba(34, 242, 255, 0.12) inset;
+    }
+
+    body.dashboard-edition-neon1985 .room-edition-bar > span {
+      color: rgba(34, 242, 255, 0.8);
+      text-shadow: 0 0 10px rgba(34, 242, 255, 0.35);
+    }
+
+    body.dashboard-edition-neon1985 .edition-tab {
+      border-color: rgba(34, 242, 255, 0.22);
+      background: rgba(12, 6, 32, 0.55);
+      color: rgba(230, 250, 255, 0.85);
+    }
+
+    body.dashboard-edition-neon1985 .edition-tab:hover {
+      border-color: rgba(255, 61, 166, 0.45);
+      background: rgba(60, 10, 50, 0.45);
+    }
+
+    body.dashboard-edition-neon1985 .edition-tab.active {
+      border-color: rgba(255, 61, 166, 0.85);
+      background: rgba(255, 45, 160, 0.16);
+      color: #ffaef0;
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.15) inset,
+        0 0 28px rgba(255, 45, 160, 0.35),
+        0 0 22px rgba(34, 242, 255, 0.2);
+    }
+
+    body.dashboard-edition-neon1985 .room-tab-indicator {
+      background: linear-gradient(165deg, rgba(255, 91, 200, 0.25) 0%, rgba(34, 242, 255, 0.28) 100%);
+      border-color: rgba(255, 200, 255, 0.35);
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.2) inset,
+        0 0 28px rgba(255, 45, 160, 0.4),
+        0 0 20px rgba(34, 242, 255, 0.25);
+    }
+
+    body.dashboard-edition-neon1985 .room-tab.active {
+      color: #fff;
+      filter: drop-shadow(0 0 6px rgba(34, 242, 255, 0.55));
+    }
+
+    body.dashboard-edition-neon1985 .room-tab:focus-visible {
+      outline-color: rgba(255, 61, 166, 0.95);
+    }
+
+    body.dashboard-edition-neon1985 .slider-nav {
+      border-color: rgba(34, 242, 255, 0.35);
+      background: rgba(30, 8, 45, 0.5);
+      box-shadow:
+        0 0 12px rgba(34, 242, 255, 0.18),
+        0 1px 0 rgba(255, 255, 255, 0.12) inset;
+    }
+
+    body.dashboard-edition-neon1985 .slider-nav:hover {
+      border-color: rgba(255, 61, 166, 0.5);
+      background: rgba(50, 10, 45, 0.55);
+    }
+
+    body.dashboard-edition-neon1985 .slider-deck-stack {
+      border-color: rgba(34, 242, 255, 0.26);
+    }
+
+    body.dashboard-edition-neon1985 .habitat-menu {
+      border-color: rgba(255, 61, 166, 0.22);
+    }
+
+    body.dashboard-edition-neon1985 .slider-deck-stack .command-deck {
+      border-top-color: rgba(34, 242, 255, 0.14);
+    }
+
+    body.dashboard-edition-neon1985 .footer {
+      border-color: rgba(34, 242, 255, 0.22);
+    }
+
+    /* 80s · Retro (retro1995) — punk flyer / gig-poster energy (raw black, safety yellow, blood red) */
+    body.dashboard-edition-retro1995 {
+      --accent: #ff2b2b;
+      --cyan: #fff200;
+      --glass-border: rgba(255, 255, 255, 0.35);
+      --glass-border-strong: rgba(255, 43, 43, 0.9);
+      --glass-highlight: rgba(255, 242, 0, 0.22);
+      --muted: rgba(235, 235, 230, 0.58);
+    }
+
+    body.dashboard-edition-retro1995 {
+      background:
+        repeating-linear-gradient(
+          -18deg,
+          transparent,
+          transparent 14px,
+          rgba(255, 43, 43, 0.04) 14px,
+          rgba(255, 43, 43, 0.04) 15px
+        ),
+        repeating-linear-gradient(
+          18deg,
+          transparent,
+          transparent 16px,
+          rgba(255, 242, 0, 0.03) 16px,
+          rgba(255, 242, 0, 0.03) 17px
+        ),
+        radial-gradient(ellipse 90% 70% at 15% 20%, rgba(255, 43, 43, 0.12), transparent 55%),
+        radial-gradient(ellipse 70% 55% at 92% 75%, rgba(255, 242, 0, 0.08), transparent 50%),
+        linear-gradient(185deg, #080808 0%, #050505 55%, #020202 100%) !important;
+    }
+
+    body.dashboard-edition-retro1995 .dashboard {
+      background-color: #0a0a0a;
+      background-image:
+        radial-gradient(circle at 8% 12%, rgba(255, 255, 255, 0.04) 0, transparent 38%),
+        radial-gradient(circle at 92% 88%, rgba(255, 43, 43, 0.08) 0, transparent 42%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.02),
+          rgba(255, 255, 255, 0.02) 1px,
+          transparent 1px,
+          transparent 3px
+        );
+      border: 3px solid #f5f5f0;
+      border-radius: 4px;
+      box-shadow:
+        6px 6px 0 rgba(255, 43, 43, 0.85),
+        0 0 0 2px rgba(0, 0, 0, 0.95) inset,
+        0 20px 50px rgba(0, 0, 0, 0.75);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    body.dashboard-edition-retro1995 .topbar {
+      border-radius: 0;
+      border-bottom: 4px solid #fff200;
+      background: linear-gradient(180deg, #121212 0%, #070707 100%);
+      box-shadow: none;
+    }
+
+    body.dashboard-edition-retro1995 .brand h1 {
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 900;
+      color: #f5f5f0 !important;
+      text-shadow:
+        3px 3px 0 #ff2b2b,
+        -1px -1px 0 #000,
+        0 0 24px rgba(255, 43, 43, 0.35);
+    }
+
+    body.dashboard-edition-retro1995 .brand small {
+      color: rgba(255, 242, 0, 0.92) !important;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    body.dashboard-edition-retro1995 .brand-dot {
+      border-radius: 2px;
+      background: linear-gradient(145deg, #fff200, #ff2b2b);
+      box-shadow:
+        3px 3px 0 #000,
+        0 0 16px rgba(255, 43, 43, 0.5);
+    }
+
+    body.dashboard-edition-retro1995 .room-edition-bar {
+      border: 2px solid #f5f5f0;
+      border-radius: 4px;
+      background: #0e0e0e;
+      box-shadow: 4px 4px 0 rgba(255, 43, 43, 0.75);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    body.dashboard-edition-retro1995 .room-edition-bar > span {
+      color: #fff200;
+      letter-spacing: 0.18em;
+      font-weight: 900;
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    body.dashboard-edition-retro1995 .edition-tab {
+      border-radius: 3px;
+      border: 2px solid #f5f5f0;
+      background: #111;
+      color: #f0f0ec;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      box-shadow: 3px 3px 0 #000;
+    }
+
+    body.dashboard-edition-retro1995 .edition-tab:hover {
+      border-color: #fff200;
+      background: #1a1a1a;
+      color: #fff;
+    }
+
+    body.dashboard-edition-retro1995 .edition-tab.active {
+      border-color: #000;
+      background: #fff200;
+      color: #0a0a0a;
+      box-shadow:
+        4px 4px 0 #ff2b2b,
+        0 0 24px rgba(255, 242, 0, 0.35);
+    }
+
+    body.dashboard-edition-retro1995 .room-tab-rail {
+      border: 2px solid rgba(245, 245, 240, 0.25);
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.45);
+    }
+
+    body.dashboard-edition-retro1995 .room-tab-indicator {
+      border-radius: 3px;
+      background: linear-gradient(180deg, #ff2b2b 0%, #b01010 100%);
+      border: 2px solid #fff200;
+      box-shadow:
+        3px 3px 0 rgba(0, 0, 0, 0.9),
+        0 0 20px rgba(255, 43, 43, 0.45);
+    }
+
+    body.dashboard-edition-retro1995 .room-tab {
+      color: rgba(235, 235, 230, 0.45);
+      border-radius: 2px;
+    }
+
+    body.dashboard-edition-retro1995 .room-tab.active {
+      color: #fff200;
+      filter: drop-shadow(0 0 4px rgba(255, 242, 0, 0.75));
+      transform: scale(1.05);
+    }
+
+    body.dashboard-edition-retro1995 .room-tab:focus-visible {
+      outline: 3px solid #fff200;
+      outline-offset: 2px;
+    }
+
+    body.dashboard-edition-retro1995 .slider-nav {
+      border-radius: 4px;
+      border: 2px solid #f5f5f0;
+      background: #111;
+      color: #f5f5f0;
+      font-weight: 900;
+      box-shadow: 3px 3px 0 #ff2b2b;
+    }
+
+    body.dashboard-edition-retro1995 .slider-nav:hover {
+      border-color: #fff200;
+      background: #1c1c1c;
+      color: #fff200;
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 #ff2b2b;
+    }
+
+    body.dashboard-edition-retro1995 .slider-deck-stack {
+      border: 2px solid #f5f5f0;
+      border-radius: 4px;
+      background: #0d0d0d;
+      box-shadow: 5px 5px 0 rgba(255, 43, 43, 0.7);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    body.dashboard-edition-retro1995 .habitat-menu {
+      border: 2px solid #f5f5f0;
+      border-radius: 4px;
+      background: #0d0d0d;
+      box-shadow: 4px 4px 0 rgba(255, 43, 43, 0.65);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    body.dashboard-edition-retro1995 .slider-deck-stack .command-deck {
+      border-top: 3px dashed rgba(255, 242, 0, 0.45);
+      background: linear-gradient(180deg, rgba(18, 18, 18, 0.98) 0%, #080808 100%);
+    }
+
+    body.dashboard-edition-retro1995 .deck-drawer-toggle {
+      border-top-color: rgba(255, 242, 0, 0.25);
+      color: rgba(255, 242, 0, 0.88);
+      font-weight: 800;
+      letter-spacing: 0.16em;
+    }
+
+    body.dashboard-edition-retro1995 .deck-drawer-toggle:hover {
+      background: linear-gradient(180deg, rgba(255, 43, 43, 0.15) 0%, rgba(0, 0, 0, 0.4) 100%);
+      color: #fff200;
+    }
+
+    body.dashboard-edition-retro1995 .footer {
+      border: 2px solid rgba(245, 245, 240, 0.35);
+      border-radius: 4px;
+      background: #0a0a0a;
+      color: rgba(235, 235, 230, 0.72);
+      box-shadow: 3px 3px 0 rgba(255, 43, 43, 0.5);
+    }
+
+  </style>
+</head>
+<body>
+  <main class="dashboard">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-dot"></div>
+        <div>
+          <h1>SMARTHOME // YEAR 2076</h1>
+          <small>Adaptive Habitat OS v12.4</small>
+        </div>
+      </div>
+      <div class="topbar-house" aria-hidden="true">
+        <div class="morph-house morph-house--banner" id="banner-morph-house">
+          <div class="mh-part mh-roof"></div>
+          <div class="mh-part mh-wing-l"></div>
+          <div class="mh-part mh-wing-r"></div>
+          <div class="mh-part mh-wall"></div>
+          <div class="mh-part mh-door"></div>
+          <div class="mh-part mh-window mh-window--a"></div>
+          <div class="mh-part mh-window mh-window--b"></div>
+          <div class="mh-part mh-chimney"></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="habitat-strip-section" aria-label="Quick habitat status">
+      <div class="habitat-menu" id="habitat-menu">
+        <button
+          type="button"
+          class="habitat-menu__toggle"
+          id="habitat-menu-toggle"
+          aria-expanded="false"
+          aria-controls="habitat-menu-panel"
+        >
+          <span class="habitat-menu__toggle-text">
+            <span class="habitat-menu__title">Habitat metrics</span>
+            <span class="habitat-menu__summary">Comfort · Energy · Secure · Ambient</span>
+          </span>
+          <span class="habitat-menu__chev" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </span>
+        </button>
+        <div class="habitat-menu__panel" id="habitat-menu-panel" role="region" aria-label="Habitat metric tiles" aria-hidden="true" inert>
+          <div class="habitat-menu__panel-inner">
+            <div class="deck-viz viz-scene" id="scene-viz" aria-hidden="true">
+              <div class="viz-icon-strip">
+                <div class="viz-icon-tile">
+                  <div class="viz-icon-frame" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 13h3v5H4zM17 13h3v5h-3z" />
+                      <path d="M7 13V10a1 1 0 011-1h8a1 1 0 011 1v3" />
+                      <path d="M7 18v-3a2 2 0 012-2h6a2 2 0 012 2v3" />
+                    </svg>
+                  </div>
+                  <span class="viz-icon-label">Comfort</span>
+                  <span class="viz-icon-val">Balanced</span>
+                </div>
+                <div class="viz-icon-tile">
+                  <div class="viz-icon-frame" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M13 2L4 14h7l-1 8 10-14h-7l1-6z" />
+                    </svg>
+                  </div>
+                  <span class="viz-icon-label">Energy</span>
+                  <span class="viz-icon-val">Lean</span>
+                </div>
+                <div class="viz-icon-tile">
+                  <div class="viz-icon-frame" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    </svg>
+                  </div>
+                  <span class="viz-icon-label">Secure</span>
+                  <span class="viz-icon-val">Trusted</span>
+                </div>
+                <div class="viz-icon-tile">
+                  <div class="viz-icon-frame" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 3v1M8.5 4.5l.7.7M4.5 8.5l.7.7M3 12h1M4.5 15.5l.7-.7M8.5 19.5l.7-.7M12 21v-1M15.5 19.5l-.7-.7M19.5 15.5l-.7-.7M21 12h-1M19.5 8.5l-.7.7M15.5 4.5l-.7.7" />
+                      <circle cx="12" cy="12" r="4" fill="none" />
+                    </svg>
+                  </div>
+                  <span class="viz-icon-label">Ambient</span>
+                  <span class="viz-icon-val">Soft wash</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="slider-deck-stack">
+    <section class="slider-section" aria-label="Room previews">
+      <div class="room-edition-bar" role="group" aria-label="Room photo edition">
+        <span>Edition</span>
+        <div class="room-edition-tabs">
+          <button type="button" class="edition-tab" data-edition="retro1995" aria-pressed="false">80s · Retro</button>
+          <button type="button" class="edition-tab" data-edition="neon1985" aria-pressed="false">90s · Neon</button>
+          <button type="button" class="edition-tab" data-edition="modernAtelier" aria-pressed="true">Modern · Gallery</button>
+        </div>
+      </div>
+      <div class="room-slider" aria-label="Room image slider">
+        <button class="slider-nav" id="room-prev" aria-label="Previous room image">&#10094;</button>
+        <div>
+          <div class="slider-viewport">
+            <div class="slider-track" id="room-track">
+              <article class="room-slide" data-room="living">
+                <div class="room-visual" tabindex="0" role="button" aria-label="Open living room layouts">
+                  <img
+                    class="room-photo"
+                    src="assets/living-room-hero.png"
+                    alt="Modern luxury living room with layered lighting, leather seating, and dining area beyond"
+                  />
+                  <div class="room-overlay"></div>
+                  <div class="room-meta">
+                    <h3>Living Zone</h3>
+                    <p>Ambient lounge lighting + projection wall</p>
+                  </div>
+                </div>
+              </article>
+              <article class="room-slide" data-room="bedroom">
+                <div class="room-visual" tabindex="0" role="button" aria-label="Open bedroom layouts">
+                  <img
+                    class="room-photo"
+                    src="assets/bedroom-hero.png"
+                    alt="Modern bedroom with backlit feature wall, layered lighting, and patio view"
+                  />
+                  <div class="room-overlay"></div>
+                  <div class="room-meta">
+                    <h3>Bedroom</h3>
+                    <p>Circadian lighting and quiet climate</p>
+                  </div>
+                </div>
+              </article>
+              <article class="room-slide" data-room="study">
+                <div class="room-visual" tabindex="0" role="button" aria-label="Open study layouts">
+                  <img
+                    class="room-photo"
+                    src="assets/study-hero.png"
+                    alt="Modern home office with built-in desk, shelving, and warm lighting"
+                  />
+                  <div class="room-overlay"></div>
+                  <div class="room-meta">
+                    <h3>Study</h3>
+                    <p>Focus lighting and acoustic isolation</p>
+                  </div>
+                </div>
+              </article>
+              <article class="room-slide" data-room="kitchen">
+                <div class="room-visual" tabindex="0" role="button" aria-label="Open kitchen layouts">
+                  <img
+                    class="room-photo"
+                    src="assets/kitchen-hero.png"
+                    alt="Modern kitchen with island, wood cabinetry, and breakfast bar"
+                  />
+                  <div class="room-overlay"></div>
+                  <div class="room-meta">
+                    <h3>Kitchen</h3>
+                    <p>Chef station and nutrition scanner</p>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+          <div
+            class="room-tab-rail"
+            id="room-tab-rail"
+            role="tablist"
+            aria-label="Choose room preview"
+            style="--tab-i: 0"
+          >
+            <span class="room-tab-indicator" aria-hidden="true"></span>
+            <button type="button" class="room-tab active" role="tab" aria-selected="true" aria-label="Living zone preview" data-slide="0">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 13h3v5H4zM17 13h3v5h-3z" />
+                <path d="M7 13V10a1 1 0 011-1h8a1 1 0 011 1v3" />
+                <path d="M7 18v-3a2 2 0 012-2h6a2 2 0 012 2v3" />
+              </svg>
+            </button>
+            <button type="button" class="room-tab" role="tab" aria-selected="false" aria-label="Bedroom preview" data-slide="1">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 18V11h18v7" />
+                <path d="M3 14h18" />
+                <path d="M7 11V8h10v3" />
+              </svg>
+            </button>
+            <button type="button" class="room-tab" role="tab" aria-selected="false" aria-label="Study preview" data-slide="2">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="5" y="8" width="14" height="10" rx="1.5" />
+                <path d="M9 18h6M12 8V6" />
+                <path d="M8 13h8" />
+              </svg>
+            </button>
+            <button type="button" class="room-tab" role="tab" aria-selected="false" aria-label="Kitchen preview" data-slide="3">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 10h12v9H6z" />
+                <path d="M9 10V8h6v2" />
+                <path d="M8 19v2M16 19v2" />
+                <circle cx="9" cy="14" r="0.9" fill="currentColor" stroke="none" />
+                <circle cx="15" cy="14" r="0.9" fill="currentColor" stroke="none" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <button class="slider-nav" id="room-next" aria-label="Next room image">&#10095;</button>
+      </div>
+      <div class="deck-live-strip" role="group" aria-label="Live habitat status">
+        <button type="button" class="deck-live-bookmark deck-live-bookmark--time">
+          <span class="deck-live-bookmark__label">Local time</span>
+          <span class="deck-live-bookmark__value"><span id="clock">--:--</span></span>
+        </button>
+        <button type="button" class="deck-live-bookmark deck-live-bookmark--residents">
+          <span class="deck-live-bookmark__label">Residents home</span>
+          <span class="deck-live-bookmark__value">3</span>
+        </button>
+        <button type="button" class="deck-live-bookmark deck-live-bookmark--shield">
+          <span class="deck-live-bookmark__label">Weather shield</span>
+          <span class="deck-live-bookmark__value">Active</span>
+        </button>
+      </div>
+      <button
+        type="button"
+        class="deck-drawer-toggle"
+        id="deck-drawer-toggle"
+        aria-expanded="false"
+        aria-controls="command-deck-drawer"
+      >
+        <span class="deck-drawer-toggle__icon" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </span>
+        <span>Command deck</span>
+      </button>
+    </section>
+
+    <div
+      id="command-deck-drawer"
+      class="command-deck-drawer"
+      role="region"
+      aria-label="Home control modules"
+      aria-hidden="true"
+      inert
+    >
+      <div class="command-deck-drawer__inner">
+    <section class="command-deck" aria-label="Home control modules">
+      <div class="command-deck__row">
+      <div class="deck-shell">
+        <div class="deck-main">
+        <div class="deck-panes" id="deck-panes">
+          <div
+            class="deck-hover-preview"
+            id="deck-hover-preview"
+            aria-hidden="true"
+            role="region"
+            aria-live="polite"
+            aria-label="Deck status preview"
+          >
+            <div class="deck-hover-preview__card">
+              <b class="deck-hover-preview__title" id="deck-hover-preview-title"></b>
+              <p class="deck-hover-preview__desc" id="deck-hover-preview-desc"></p>
+            </div>
+          </div>
+          <div
+            id="deck-pane-0"
+            class="deck-pane is-active"
+            role="tabpanel"
+            aria-labelledby="deck-tab-0"
+            data-deck-pane="0"
+          >
+            <div class="dropdown-body">
+              <p class="subtitle">Behavior-aware automations for mood, energy, and security — use the bookmark rail to preview and activate scenes.</p>
+              <div class="stat-grid">
+                <div class="metric">
+                  <span class="dot green"></span>
+                  <div>
+                    <strong>Comfort bias</strong>
+                    <small>Auto-tuned toward neutral thermal</small>
+                    <div class="stat-viz stat-viz--ring" style="--stat-pct: 78; --stat-hue: 152" aria-hidden="true">
+                      <div class="stat-viz__halo"></div>
+                      <svg viewBox="0 0 56 56" class="stat-viz__svg">
+                        <circle class="stat-viz__track" cx="28" cy="28" r="20"></circle>
+                        <circle class="stat-viz__arc" cx="28" cy="28" r="20" transform="rotate(-90 28 28)"></circle>
+                      </svg>
+                    </div>
+                  </div>
+                  <span class="value">78%</span>
+                </div>
+                <div class="metric">
+                  <span class="dot cyan"></span>
+                  <div>
+                    <strong>Energy tilt</strong>
+                    <small>Draw vs storage forecast</small>
+                    <div class="stat-viz stat-viz--spark" style="--stat-hue: 199" aria-hidden="true">
+                      <div class="stat-viz__bars">
+                        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                      </div>
+                    </div>
+                  </div>
+                  <span class="value">Lean</span>
+                </div>
+                <div class="metric">
+                  <span class="dot" style="color: #bf5af2"></span>
+                  <div>
+                    <strong>Mesh trust</strong>
+                    <small>Perimeter + identity sync</small>
+                    <div class="stat-viz stat-viz--ring" style="--stat-pct: 94; --stat-hue: 275" aria-hidden="true">
+                      <div class="stat-viz__halo"></div>
+                      <svg viewBox="0 0 56 56" class="stat-viz__svg">
+                        <circle class="stat-viz__track" cx="28" cy="28" r="20"></circle>
+                        <circle class="stat-viz__arc" cx="28" cy="28" r="20" transform="rotate(-90 28 28)"></circle>
+                      </svg>
+                    </div>
+                  </div>
+                  <span class="value">High</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="deck-pane-1" class="deck-pane" role="tabpanel" aria-labelledby="deck-tab-1" data-deck-pane="1">
+            <div class="dropdown-body">
+              <div class="deck-viz viz-habitat" aria-hidden="true">
+                <div class="viz-habitat-cell">
+                  <div class="viz-icon-frame" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 11h16v9H4zM6 11V8h12v3" />
+                      <path d="M9 15h6" />
+                    </svg>
+                  </div>
+                  <b>Living</b>
+                  <span class="viz-habitat-pulse" aria-hidden="true"></span>
+                </div>
+                <div class="viz-habitat-cell">
+                  <div class="viz-icon-frame" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 20V10l8-4 8 4v10" />
+                      <path d="M9 20v-6h6v6" />
+                    </svg>
+                  </div>
+                  <b>Bedroom</b>
+                  <span class="viz-habitat-pulse" aria-hidden="true"></span>
+                </div>
+                <div class="viz-habitat-cell">
+                  <div class="viz-icon-frame" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <rect x="5" y="7" width="14" height="11" rx="1.5" />
+                      <path d="M9 18h6M12 7V5" />
+                      <path d="M8 11h8" />
+                    </svg>
+                  </div>
+                  <b>Study</b>
+                  <span class="viz-habitat-pulse" aria-hidden="true"></span>
+                </div>
+                <div class="viz-habitat-cell">
+                  <div class="viz-icon-frame" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M6 10h12v9H6zM9 10V8h6v2" />
+                      <circle cx="9" cy="14" r="0.8" fill="currentColor" stroke="none" />
+                      <circle cx="15" cy="14" r="0.8" fill="currentColor" stroke="none" />
+                    </svg>
+                  </div>
+                  <b>Kitchen</b>
+                  <span class="viz-habitat-pulse" aria-hidden="true"></span>
+                </div>
+              </div>
+              <p class="subtitle">Live room status fed by ambient sensors — spatial bookmarks match the zones below.</p>
+              <div class="home-map">
+                <div class="room">
+                  <h3>Living Zone</h3>
+                  <p>23.4 C • Air quality 98%</p>
+                  <span class="badge ok">Optimal</span>
+                </div>
+                <div class="room">
+                  <h3>Bedroom</h3>
+                  <p>2 occupants • Circadian mode active</p>
+                  <span class="badge warn">Quiet protocol</span>
+                </div>
+                <div class="room">
+                  <h3>Study</h3>
+                  <p>Focus mode • Acoustic shield on</p>
+                  <span class="badge ok">Ready</span>
+                </div>
+                <div class="room">
+                  <h3>Kitchen</h3>
+                  <p>Meal bot charging • Water purifier online</p>
+                  <span class="badge ok">All systems</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="deck-pane-2" class="deck-pane" role="tabpanel" aria-labelledby="deck-tab-2" data-deck-pane="2">
+            <div class="dropdown-body">
+              <div class="deck-viz viz-energy-board" aria-hidden="true">
+                <div class="viz-energy-cell">
+                  <div class="viz-icon-frame" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M13 2L4 14h7l-1 8 10-14h-7l1-6z" />
+                    </svg>
+                  </div>
+                  <span class="viz-icon-label">Fusion</span>
+                  <span class="viz-icon-val">72%</span>
+                </div>
+                <div class="viz-energy-cell">
+                  <div class="viz-icon-frame" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 2.5c-3 4-6 7.5-6 11a6 6 0 0012 0c0-3.5-3-7-6-11z" />
+                    </svg>
+                  </div>
+                  <span class="viz-icon-label">Water</span>
+                  <span class="viz-icon-val">96%</span>
+                </div>
+                <div class="viz-energy-cell">
+                  <div class="viz-icon-frame" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 2c0 3-3 4-3 8a4 4 0 108 0c0-4-3-5-3-8z" />
+                    </svg>
+                  </div>
+                  <span class="viz-icon-label">Heat</span>
+                  <span class="viz-icon-val">+1.6°</span>
+                </div>
+                <div class="viz-energy-cell">
+                  <div class="viz-icon-frame" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <rect x="7" y="7" width="10" height="14" rx="2" />
+                      <path d="M10 11h4M10 14h4" />
+                    </svg>
+                  </div>
+                  <span class="viz-icon-label">Reserve</span>
+                  <span class="viz-icon-val">Stable</span>
+                </div>
+              </div>
+              <p class="subtitle">Self-balancing utility network with predictive analytics — energy bookmarks mirror the lanes below.</p>
+              <div class="stat-grid">
+                <div class="metric">
+                  <span class="dot green"></span>
+                  <div>
+                    <strong>Fusion Cell Output</strong>
+                    <small>Forecast next hour: +8%</small>
+                    <div class="stat-viz stat-viz--ring" style="--stat-pct: 72; --stat-hue: 142" aria-hidden="true">
+                      <div class="stat-viz__halo"></div>
+                      <svg viewBox="0 0 56 56" class="stat-viz__svg">
+                        <circle class="stat-viz__track" cx="28" cy="28" r="20"></circle>
+                        <circle class="stat-viz__arc" cx="28" cy="28" r="20" transform="rotate(-90 28 28)"></circle>
+                      </svg>
+                    </div>
+                  </div>
+                  <span class="value">72 kWh</span>
+                </div>
+                <div class="metric">
+                  <span class="dot cyan"></span>
+                  <div>
+                    <strong>Water Recovery</strong>
+                    <small>Closed-loop efficiency</small>
+                    <div class="stat-viz stat-viz--spark" style="--stat-hue: 195" aria-hidden="true">
+                      <div class="stat-viz__bars">
+                        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                      </div>
+                    </div>
+                  </div>
+                  <span class="value">96.2%</span>
+                </div>
+                <div class="metric">
+                  <span class="dot" style="color: #ffcf70"></span>
+                  <div>
+                    <strong>Heat Signature</strong>
+                    <small>Basement slightly above normal</small>
+                    <div class="stat-viz stat-viz--ring" style="--stat-pct: 38; --stat-hue: 32" aria-hidden="true">
+                      <div class="stat-viz__halo"></div>
+                      <svg viewBox="0 0 56 56" class="stat-viz__svg">
+                        <circle class="stat-viz__track" cx="28" cy="28" r="20"></circle>
+                        <circle class="stat-viz__arc" cx="28" cy="28" r="20" transform="rotate(-90 28 28)"></circle>
+                      </svg>
+                    </div>
+                  </div>
+                  <span class="value">+1.6 C</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="deck-pane-3" class="deck-pane" role="tabpanel" aria-labelledby="deck-tab-3" data-deck-pane="3">
+            <div class="dropdown-body">
+              <div class="deck-viz viz-security" aria-hidden="true">
+                <div id="security-viz" class="viz-icon-shield" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    <path d="M9 12l2 2 4-4" />
+                  </svg>
+                </div>
+                <div class="viz-security-side">
+                  <div class="viz-security-icon-row">
+                    <div class="viz-icon-frame" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3" />
+                        <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+                      </svg>
+                    </div>
+                    <div>
+                      <strong>Perimeter</strong>
+                      <p>Nodes reporting clear. Trust chain verified.</p>
+                    </div>
+                  </div>
+                  <div class="viz-security-icon-row">
+                    <div class="viz-icon-frame" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="5" y="11" width="14" height="10" rx="2" />
+                        <path d="M12 11V7M9 7h6" />
+                      </svg>
+                    </div>
+                    <div>
+                      <strong>Signal</strong>
+                      <p>Live anomaly readout streams to the status line below.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p class="subtitle">Multilayer biometric trust model — security bookmarks align with perimeter, signal, entry, and watch lanes.</p>
+              <div class="stat-grid">
+                <div class="metric">
+                  <span class="dot green"></span>
+                  <div>
+                    <strong>Entry Nodes</strong>
+                    <small>Face, gait, and heartbeat recognition</small>
+                    <div class="stat-viz stat-viz--ring" style="--stat-pct: 88; --stat-hue: 152" aria-hidden="true">
+                      <div class="stat-viz__halo"></div>
+                      <svg viewBox="0 0 56 56" class="stat-viz__svg">
+                        <circle class="stat-viz__track" cx="28" cy="28" r="20"></circle>
+                        <circle class="stat-viz__arc" cx="28" cy="28" r="20" transform="rotate(-90 28 28)"></circle>
+                      </svg>
+                    </div>
+                  </div>
+                  <span class="value green">Synced</span>
+                </div>
+                <div class="metric">
+                  <span class="dot danger"></span>
+                  <div>
+                    <strong>Anomaly Monitor</strong>
+                    <small id="anomaly-text">No unusual patterns</small>
+                    <div class="stat-viz-row" aria-hidden="true">
+                      <div class="stat-viz stat-viz--ring" style="--stat-pct: 22; --stat-hue: 4">
+                        <div class="stat-viz__halo"></div>
+                        <svg viewBox="0 0 56 56" class="stat-viz__svg">
+                          <circle class="stat-viz__track" cx="28" cy="28" r="20"></circle>
+                          <circle class="stat-viz__arc" cx="28" cy="28" r="20" transform="rotate(-90 28 28)"></circle>
+                        </svg>
+                      </div>
+                      <div class="stat-viz stat-viz--spark" style="--stat-hue: 4">
+                        <div class="stat-viz__bars">
+                          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <span class="value" id="risk-level">Low</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="deck-pane-4" class="deck-pane" role="tabpanel" aria-labelledby="deck-tab-4" data-deck-pane="4">
+            <div class="dropdown-body">
+              <div class="deck-viz viz-voice" id="voice-viz" aria-hidden="true">
+                <div class="viz-voice-label">Neural channel activity</div>
+                <div class="viz-voice-row">
+                  <div class="viz-icon-frame" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <rect x="9" y="3" width="6" height="11" rx="3" />
+                      <path d="M7 12v1a5 5 0 0010 0v-1M12 19v2" />
+                    </svg>
+                  </div>
+                  <div class="viz-voice-bars" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                  </div>
+                </div>
+              </div>
+              <p class="subtitle">Neural prompts and command memory — voice bookmarks map to wake, route, macro, and quiet guard lanes.</p>
+              <div class="stat-grid">
+                <div class="metric">
+                  <span class="dot cyan"></span>
+                  <div>
+                    <strong>Last Command</strong>
+                    <small id="last-command">No recent command</small>
+                    <div class="stat-viz-row" aria-hidden="true">
+                      <div class="stat-viz stat-viz--ring" style="--stat-pct: 18; --stat-hue: 268">
+                        <div class="stat-viz__halo"></div>
+                        <svg viewBox="0 0 56 56" class="stat-viz__svg">
+                          <circle class="stat-viz__track" cx="28" cy="28" r="20"></circle>
+                          <circle class="stat-viz__arc" cx="28" cy="28" r="20" transform="rotate(-90 28 28)"></circle>
+                        </svg>
+                      </div>
+                      <div class="stat-viz stat-viz--spark" style="--stat-hue: 268">
+                        <div class="stat-viz__bars">
+                          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <span class="value">Idle</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="deck-tab-rail"
+          id="deck-tab-rail"
+          role="tablist"
+          aria-label="Select module"
+          style="--deck-i: 0"
+        >
+          <span class="deck-tab-indicator" aria-hidden="true"></span>
+          <button type="button" class="deck-tab active" id="deck-tab-0" role="tab" aria-selected="true" aria-controls="deck-pane-0">
+            <span class="panel-icon icon-ai" aria-hidden="true"></span>
+            <span class="deck-tab__hint" aria-hidden="true">Scenes</span>
+            <span class="sr-only">AI Scene Control</span>
+          </button>
+          <button type="button" class="deck-tab" id="deck-tab-1" role="tab" aria-selected="false" aria-controls="deck-pane-1">
+            <span class="panel-icon icon-spatial" aria-hidden="true"></span>
+            <span class="deck-tab__hint" aria-hidden="true">Spatial</span>
+            <span class="sr-only">Spatial Home View</span>
+          </button>
+          <button type="button" class="deck-tab" id="deck-tab-2" role="tab" aria-selected="false" aria-controls="deck-pane-2">
+            <span class="panel-icon icon-energy" aria-hidden="true"></span>
+            <span class="deck-tab__hint" aria-hidden="true">Energy</span>
+            <span class="sr-only">Resource Intelligence</span>
+          </button>
+          <button type="button" class="deck-tab" id="deck-tab-3" role="tab" aria-selected="false" aria-controls="deck-pane-3">
+            <span class="panel-icon icon-security" aria-hidden="true"></span>
+            <span class="deck-tab__hint" aria-hidden="true">Security</span>
+            <span class="sr-only">Security and identity</span>
+          </button>
+          <button type="button" class="deck-tab" id="deck-tab-4" role="tab" aria-selected="false" aria-controls="deck-pane-4">
+            <span class="panel-icon icon-voice" aria-hidden="true"></span>
+            <span class="deck-tab__hint" aria-hidden="true">Voice</span>
+            <span class="sr-only">Voice and neural prompt</span>
+          </button>
+        </div>
+        </div>
+      </div>
+
+        <aside class="scene-bookmarks" aria-label="Module bookmarks">
+          <div class="deck-bookmark-group" data-deck-bookmarks-for="0">
+            <button
+              type="button"
+              class="action action-bookmark action-bookmark--dawn"
+              data-scene="dawn"
+              aria-label="Dawn Flow — Natural wake lights, coffee, morning briefing"
+            >
+              <span class="action-bookmark__short" aria-hidden="true">Dawn</span>
+              <b class="action-bookmark__full">Dawn Flow</b>
+              <span class="action-bookmark__desc">Natural wake lights, coffee, morning briefing</span>
+            </button>
+            <button
+              type="button"
+              class="action action-bookmark action-bookmark--focus"
+              data-scene="focus"
+              aria-label="Focus Mode — Noise shield, cool lighting, task projection"
+            >
+              <span class="action-bookmark__short" aria-hidden="true">Focus</span>
+              <b class="action-bookmark__full">Focus Mode</b>
+              <span class="action-bookmark__desc">Noise shield, cool lighting, task projection</span>
+            </button>
+            <button
+              type="button"
+              class="action action-bookmark action-bookmark--away"
+              data-scene="away"
+              aria-label="Away Shield — Biometric locks and drone perimeter sweep"
+            >
+              <span class="action-bookmark__short" aria-hidden="true">Away</span>
+              <b class="action-bookmark__full">Away Shield</b>
+              <span class="action-bookmark__desc">Biometric locks + drone perimeter sweep</span>
+            </button>
+            <button
+              type="button"
+              class="action action-bookmark action-bookmark--night"
+              data-scene="night"
+              aria-label="Night Calm — Warm tones, silent alarms, sleep climate"
+            >
+              <span class="action-bookmark__short" aria-hidden="true">Night</span>
+              <b class="action-bookmark__full">Night Calm</b>
+              <span class="action-bookmark__desc">Warm tones, silent alarms, sleep climate</span>
+            </button>
+          </div>
+          <div class="deck-bookmark-group" data-deck-bookmarks-for="1" hidden>
+            <button
+              type="button"
+              class="action action-bookmark action-bookmark--spatial"
+              data-preview-theme="spatial"
+              aria-label="Living cluster — Main floor comfort mesh"
+            >
+              <span class="action-bookmark__short" aria-hidden="true">Live</span>
+              <b class="action-bookmark__full">Living cluster</b>
+              <span class="action-bookmark__desc">Main floor occupancy, air exchange, and shared comfort mesh with live pulse from ambient sensors.</span>
+            </button>
+            <button
+              type="button"
+              class="action action-bookmark action-bookmark--spatial"
+              data-preview-theme="spatial"
+              aria-label="Bedroom suite — Circadian and sleep climate"
+            >
+              <span class="action-bookmark__short" aria-hidden="true">Bed</span>
+              <b class="action-bookmark__full">Bedroom suite</b>
+              <span class="action-bookmark__desc">Circadian lighting, sleep climate, and quiet protocol tied to occupancy and vitals-linked comfort.</span>
+            </button>
+            <button
+              type="button"
+              class="action action-bookmark action-bookmark--spatial"
+              data-preview-theme="spatial"
+              aria-label="Study nook — Focus acoustics"
+            >
+              <span class="action-bookmark__short" aria-hidden="true">Study</span>
+              <b class="action-bookmark__full">Study nook</b>
+              <span class="action-bookmark__desc">Focus acoustics, task lighting, and cognitive load hints from the spatial model for deep work.</span>
+            </button>
+            <button
+              type="button"
+              class="action action-bookmark action-bookmark--spatial"
+              data-preview-theme="spatial"
+              aria-label="Kitchen station — Nutrition and service loop"
+            >
+              <span class="action-bookmark__short" aria-hidden="true">Kit</span>
+              <b class="action-bookmark__full">Kitchen station</b>
+              <span class="action-bookmark__desc">Nutrition scanner, meal bot staging, and water purification status on the service loop.</span>
+            </button>
+          </div>
+          <div class="deck-bookmark-group" data-deck-bookmarks-for="2" hidden>
+            <button
+              type="button"
+              class="action action-bookmark action-bookmark--energy"
+              data-preview-theme="energy"
+              aria-label="Fusion stack — Micro-reactor output"
+            >
+              <span class="action-bookmark__short" aria-hidden="true">Fus</span>
+              <b class="action-bookmark__full">Fusion stack</b>
+              <span class="action-bookmark__desc">Primary micro-reactor output at 72% nominal. Next-hour forecast suggests a mild +8% demand ramp.</span>
+            </button>
+            <button
+              type="button"
+              class="action action-bookmark action-bookmark--energy"
+              data-preview-theme="energy"
+              aria-label="Water recovery — Closed-loop efficiency"
+            >
+              <span class="action-bookmark__short" aria-hidden="true">H2O</span>
+              <b class="action-bookmark__full">Water recovery</b>
+              <span class="action-bookmark__desc">Greywater and condensate loops operating at 96% closed-loop efficiency with no maintenance flags.</span>
+            </button>
+            <button
+              type="button"
+              class="action action-bookmark action-bookmark--energy"
+              data-preview-theme="energy"
+              aria-label="Heat envelope — Slab and envelope drift"
+            >
+              <span class="action-bookmark__short" aria-hidden="true">Heat</span>
+              <b class="action-bookmark__full">Heat envelope</b>
+              <span class="action-bookmark__desc">Envelope sensors show +1.6° drift in the basement slab — predictive load shift queued.</span>
+            </button>
+            <button
+              type="button"
+              class="action action-bookmark action-bookmark--energy"
+              data-preview-theme="energy"
+              aria-label="Reserve banks — Peak shaving buffer"
+            >
+              <span class="action-bookmark__short" aria-hidden="true">Res</span>
+              <b class="action-bookmark__full">Reserve banks</b>
+              <span class="action-bookmark__desc">Capacitive and thermal reserves stable; grid-tie buffer ready for evening peak shaving.</span>
+            </button>
+          </div>
+          <div class="deck-bookmark-group" data-deck-bookmarks-for="3" hidden>
+            <button
+              type="button"
+              class="action action-bookmark action-bookmark--security"
+              data-preview-theme="security"
+              aria-label="Perimeter mesh — Fence and glass line"
+            >
+              <span class="action-bookmark__short" aria-hidden="true">Mesh</span>
+              <b class="action-bookmark__full">Perimeter mesh</b>
+              <span class="action-bookmark__desc">Nodes reporting clear along fence and glass line. Trust chain verified end-to-end with no revoked keys.</span>
+            </button>
+            <button
+              type="button"
+              class="action action-bookmark action-bookmark--security"
+              data-preview-theme="security"
+              aria-label="Signal intelligence — RF and timing fusion"
+            >
+              <span class="action-bookmark__short" aria-hidden="true">Sig</span>
+              <b class="action-bookmark__full">Signal intelligence</b>
+              <span class="action-bookmark__desc">RF fingerprinting and packet timing fused with camera edges. Anomaly readout streams to the live status line.</span>
+            </button>
+            <button
+              type="button"
+              class="action action-bookmark action-bookmark--security"
+              data-preview-theme="security"
+              aria-label="Entry nodes — Biometric lanes"
+            >
+              <span class="action-bookmark__short" aria-hidden="true">Entry</span>
+              <b class="action-bookmark__full">Entry nodes</b>
+              <span class="action-bookmark__desc">Face, gait, and heartbeat recognition lanes synced with mesh trust; no stale credentials.</span>
+            </button>
+            <button
+              type="button"
+              class="action action-bookmark action-bookmark--security"
+              data-preview-theme="security"
+              aria-label="Anomaly watch — Live triage"
+            >
+              <span class="action-bookmark__short" aria-hidden="true">Watch</span>
+              <b class="action-bookmark__full">Anomaly watch</b>
+              <span class="action-bookmark__desc">Live fusion of motion, RF, and perimeter LiDAR. Risk level reflects current automated triage.</span>
+            </button>
+          </div>
+          <div class="deck-bookmark-group" data-deck-bookmarks-for="4" hidden>
+            <button
+              type="button"
+              class="action action-bookmark action-bookmark--voice"
+              data-preview-theme="voice"
+              aria-label="Wake lane — Always-listening window"
+            >
+              <span class="action-bookmark__short" aria-hidden="true">Wake</span>
+              <b class="action-bookmark__full">Wake lane</b>
+              <span class="action-bookmark__desc">Low-power wake word window with beamformed mics staged for natural language without false triggers.</span>
+            </button>
+            <button
+              type="button"
+              class="action action-bookmark action-bookmark--voice"
+              data-preview-theme="voice"
+              aria-label="Route intent — Zone and device targeting"
+            >
+              <span class="action-bookmark__short" aria-hidden="true">Route</span>
+              <b class="action-bookmark__full">Route intent</b>
+              <span class="action-bookmark__desc">Maps utterances to rooms, scenes, and actuators with confidence gating before execution.</span>
+            </button>
+            <button
+              type="button"
+              class="action action-bookmark action-bookmark--voice"
+              data-preview-theme="voice"
+              aria-label="Macro bundle — Chained commands"
+            >
+              <span class="action-bookmark__short" aria-hidden="true">Macro</span>
+              <b class="action-bookmark__full">Macro bundle</b>
+              <span class="action-bookmark__desc">Reusable phrase packs for movie night, away prep, and morning flow with rollback on conflict.</span>
+            </button>
+            <button
+              type="button"
+              class="action action-bookmark action-bookmark--voice"
+              data-preview-theme="voice"
+              aria-label="Quiet guard — Privacy envelope"
+            >
+              <span class="action-bookmark__short" aria-hidden="true">Quiet</span>
+              <b class="action-bookmark__full">Quiet guard</b>
+              <span class="action-bookmark__desc">Local-only inference mode: no cloud egress while still resolving device intents on mesh.</span>
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+      </div>
+    </div>
+    </div>
+
+    <footer class="footer">
+      <span id="scene-status">Scene: Neutral Home Balance</span>
+      <span>Latency: 6ms • Dels domicile</span>
+    </footer>
+  </main>
+
+  <script>
+    const clock = document.getElementById("clock");
+    const sceneStatus = document.getElementById("scene-status");
+    const lastCommand = document.getElementById("last-command");
+    const anomalyText = document.getElementById("anomaly-text");
+    const riskLevel = document.getElementById("risk-level");
+    const securityViz = document.getElementById("security-viz");
+    const voiceViz = document.getElementById("voice-viz");
+    const roomTrack = document.getElementById("room-track");
+    const roomTabRail = document.getElementById("room-tab-rail");
+    const roomPrev = document.getElementById("room-prev");
+    const roomNext = document.getElementById("room-next");
+    const roomTabs = [...document.querySelectorAll("#room-tab-rail .room-tab")];
+    const deckTabRail = document.getElementById("deck-tab-rail");
+    const deckTabs = [...document.querySelectorAll("#deck-tab-rail .deck-tab")];
+    const deckPanes = [...document.querySelectorAll(".deck-pane")];
+    const deckHoverPreview = document.getElementById("deck-hover-preview");
+    const deckHoverPreviewTitle = document.getElementById("deck-hover-preview-title");
+    const deckHoverPreviewDesc = document.getElementById("deck-hover-preview-desc");
+    const sceneBookmarksAside = document.querySelector(".scene-bookmarks");
+    const sliderDeckStack = document.querySelector(".slider-deck-stack");
+    const deckDrawerToggle = document.getElementById("deck-drawer-toggle");
+    const commandDeckDrawer = document.getElementById("command-deck-drawer");
+    const habitatMenu = document.getElementById("habitat-menu");
+    const habitatMenuToggle = document.getElementById("habitat-menu-toggle");
+    const habitatMenuPanel = document.getElementById("habitat-menu-panel");
+    let roomIndex = 0;
+    let deckIndex = 0;
+
+    const EDITION_STORAGE_KEY = "smart2076_room_edition";
+    const EDITION_ORDER = ["retro1995", "neon1985", "modernAtelier"];
+    const editionTabs = [...document.querySelectorAll(".edition-tab")];
+
+    const roomPhotosModernGallery = {
+      living: {
+        src: "assets/living-room-hero.png",
+        alt: "Modern luxury living room with layered lighting, leather seating, and dining area beyond"
+      },
+      bedroom: {
+        src: "assets/bedroom-hero.png",
+        alt: "Modern bedroom with backlit feature wall, layered lighting, and patio view"
+      },
+      study: {
+        src: "assets/study-hero.png",
+        alt: "Modern home office with built-in desk, shelving, and warm lighting"
+      },
+      kitchen: {
+        src: "assets/kitchen-hero.png",
+        alt: "Modern kitchen with island, wood cabinetry, and breakfast bar"
+      }
+    };
+
+    const roomPhotosByEdition = {
+      neon1985: roomPhotosModernGallery,
+      retro1995: roomPhotosModernGallery,
+      modernAtelier: roomPhotosModernGallery
+    };
+
+    function normalizeEdition(id) {
+      return EDITION_ORDER.indexOf(id) !== -1 ? id : "modernAtelier";
+    }
+
+    function readDashboardEdition() {
+      const qp = new URLSearchParams(window.location.search).get("edition");
+      if (qp) {
+        return normalizeEdition(qp);
+      }
+      try {
+        const s = sessionStorage.getItem(EDITION_STORAGE_KEY);
+        if (s) {
+          return normalizeEdition(s);
+        }
+      } catch (e) {}
+      return "modernAtelier";
+    }
+
+    let roomEdition = readDashboardEdition();
+
+    function persistEdition(edition) {
+      roomEdition = normalizeEdition(edition);
+      try {
+        sessionStorage.setItem(EDITION_STORAGE_KEY, roomEdition);
+      } catch (e) {}
+    }
+
+    function syncEditionChrome() {
+      document.body.classList.remove("dashboard-edition-neon1985", "dashboard-edition-retro1995");
+      if (roomEdition === "neon1985") {
+        document.body.classList.add("dashboard-edition-neon1985");
+      } else if (roomEdition === "retro1995") {
+        document.body.classList.add("dashboard-edition-retro1995");
+      }
+    }
+
+    function applyRoomPhotosEdition(edition) {
+      persistEdition(edition);
+      const pack = roomPhotosByEdition[roomEdition];
+      document.querySelectorAll(".room-slide").forEach(function (slide) {
+        const key = slide.dataset.room;
+        const shot = pack[key];
+        const img = slide.querySelector(".room-photo");
+        if (!shot || !img) {
+          return;
+        }
+        img.src = shot.src;
+        img.alt = shot.alt;
+      });
+      editionTabs.forEach(function (tab) {
+        const on = tab.dataset.edition === roomEdition;
+        tab.classList.toggle("active", on);
+        tab.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      syncEditionChrome();
+    }
+
+    editionTabs.forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        const next = tab.dataset.edition;
+        if (!next || next === roomEdition) {
+          return;
+        }
+        applyRoomPhotosEdition(next);
+        playOptionSwitchSound("deck", 0);
+      });
+    });
+
+    applyRoomPhotosEdition(roomEdition);
+
+    let uiAudioCtx = null;
+
+    function getUiAudioContext() {
+      if (uiAudioCtx) {
+        return uiAudioCtx;
+      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) {
+        return null;
+      }
+      try {
+        uiAudioCtx = new AC();
+      } catch (e) {
+        return null;
+      }
+      return uiAudioCtx;
+    }
+
+    function primeUiAudioFromGesture() {
+      const ctx = getUiAudioContext();
+      if (!ctx) {
+        return;
+      }
+      if (ctx.state === "suspended") {
+        ctx.resume().catch(function () {});
+      }
+    }
+
+    const uiAudioRoot = document.querySelector(".dashboard");
+    if (uiAudioRoot) {
+      ["pointerdown", "touchstart", "keydown"].forEach(function (evt) {
+        uiAudioRoot.addEventListener(evt, primeUiAudioFromGesture, { passive: true, capture: true });
+      });
+    }
+
+    function playOptionSwitchSound(mode, optionIndex) {
+      const ctx = getUiAudioContext();
+      if (!ctx) {
+        return;
+      }
+
+      primeUiAudioFromGesture();
+
+      const isRoom = mode === "room";
+      const idx = optionIndex;
+      const baseHz = isRoom ? 1040 + idx * 38 : 780 + idx * 32;
+      const clickMs = isRoom ? 0.048 : 0.04;
+
+      const fire = function () {
+        if (ctx.state !== "running") {
+          return;
+        }
+        const t0 = ctx.currentTime + 0.002;
+        const tEnd = t0 + clickMs;
+
+        const master = ctx.createGain();
+        master.gain.value = 0.14;
+        master.connect(ctx.destination);
+
+        const body = ctx.createOscillator();
+        body.type = "sine";
+        body.frequency.setValueAtTime(baseHz, t0);
+        body.frequency.exponentialRampToValueAtTime(baseHz * 0.97, tEnd);
+
+        const gBody = ctx.createGain();
+        gBody.gain.setValueAtTime(0.0001, t0);
+        gBody.gain.linearRampToValueAtTime(1, t0 + 0.0025);
+        gBody.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+
+        body.connect(gBody);
+        gBody.connect(master);
+
+        const shine = ctx.createOscillator();
+        shine.type = "sine";
+        shine.frequency.setValueAtTime(baseHz * 2.03, t0);
+        const gShine = ctx.createGain();
+        gShine.gain.setValueAtTime(0.0001, t0);
+        gShine.gain.linearRampToValueAtTime(0.16, t0 + 0.002);
+        gShine.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.026);
+
+        shine.connect(gShine);
+        gShine.connect(master);
+
+        body.start(t0);
+        body.stop(tEnd + 0.02);
+        shine.start(t0);
+        shine.stop(t0 + 0.04);
+      };
+
+      if (ctx.state === "running") {
+        fire();
+        return;
+      }
+
+      const start = typeof performance !== "undefined" ? performance.now() : 0;
+      const waitForRunning = function () {
+        if (ctx.state === "running") {
+          fire();
+          return;
+        }
+        if (typeof performance !== "undefined" && performance.now() - start > 900) {
+          return;
+        }
+        requestAnimationFrame(waitForRunning);
+      };
+
+      ctx.resume().then(waitForRunning).catch(function () {
+        requestAnimationFrame(waitForRunning);
+      });
+    }
+
+    function updateClock() {
+      const now = new Date();
+      clock.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    const sceneMap = {
+      dawn: "Scene: Dawn Flow engaged",
+      focus: "Scene: Focus Mode engaged",
+      away: "Scene: Away Shield engaged",
+      night: "Scene: Night Calm engaged"
+    };
+
+    const deckHoverThemeMods = ["dawn", "focus", "away", "night", "spatial", "energy", "security", "voice"];
+
+    function setDeckHoverTheme(theme) {
+      if (!deckHoverPreview) {
+        return;
+      }
+      deckHoverThemeMods.forEach(function (m) {
+        deckHoverPreview.classList.toggle("deck-hover-preview--" + m, m === theme);
+      });
+    }
+
+    function clearDeckHoverThemes() {
+      if (!deckHoverPreview) {
+        return;
+      }
+      deckHoverThemeMods.forEach(function (m) {
+        deckHoverPreview.classList.remove("deck-hover-preview--" + m);
+      });
+    }
+
+    function showDeckHoverPreview(theme, title, desc) {
+      if (!deckHoverPreview || !deckHoverPreviewTitle || !deckHoverPreviewDesc) {
+        return;
+      }
+      const t = theme && deckHoverThemeMods.indexOf(theme) >= 0 ? theme : "spatial";
+      setDeckHoverTheme(t);
+      deckHoverPreviewTitle.textContent = title || "";
+      deckHoverPreviewDesc.textContent = desc || "";
+      deckHoverPreview.classList.add("is-visible");
+      deckHoverPreview.setAttribute("aria-hidden", "false");
+    }
+
+    function hideDeckHoverPreview() {
+      if (!deckHoverPreview) {
+        return;
+      }
+      deckHoverPreview.classList.remove("is-visible");
+      deckHoverPreview.setAttribute("aria-hidden", "true");
+      clearDeckHoverThemes();
+    }
+
+    function showDeckHoverPreviewFromBookmark(button) {
+      if (!button) {
+        return;
+      }
+      const theme = button.dataset.previewTheme || button.dataset.scene || "focus";
+      const fullEl = button.querySelector(".action-bookmark__full");
+      const descEl = button.querySelector(".action-bookmark__desc");
+      showDeckHoverPreview(
+        theme,
+        fullEl ? fullEl.textContent : "",
+        descEl ? descEl.textContent : ""
+      );
+    }
+
+    if (sceneBookmarksAside && deckHoverPreview) {
+      sceneBookmarksAside.addEventListener("pointerover", function (e) {
+        const btn = e.target.closest("button.action-bookmark");
+        if (btn && sceneBookmarksAside.contains(btn)) {
+          showDeckHoverPreviewFromBookmark(btn);
+        }
+      });
+      sceneBookmarksAside.addEventListener("pointerout", function (e) {
+        if (!e.relatedTarget || !sceneBookmarksAside.contains(e.relatedTarget)) {
+          hideDeckHoverPreview();
+        }
+      });
+      sceneBookmarksAside.addEventListener("focusin", function (e) {
+        const btn = e.target.closest("button.action-bookmark");
+        if (btn) {
+          showDeckHoverPreviewFromBookmark(btn);
+        }
+      });
+      sceneBookmarksAside.addEventListener("focusout", function (e) {
+        if (!e.relatedTarget || !sceneBookmarksAside.contains(e.relatedTarget)) {
+          hideDeckHoverPreview();
+        }
+      });
+    }
+
+    let voicePulseTimer;
+    document.querySelectorAll("button.action").forEach((button) => {
+      button.addEventListener("click", () => {
+        const mode = button.dataset.scene;
+        if (mode) {
+          sceneStatus.textContent = sceneMap[mode] || "Scene updated";
+        }
+        if (!button.classList.contains("action-bookmark")) {
+          return;
+        }
+        const b = button.querySelector("b");
+        if (b) {
+          lastCommand.textContent = b.textContent + " activated";
+        }
+        if (voiceViz) {
+          voiceViz.classList.add("viz-voice-pulse");
+          clearTimeout(voicePulseTimer);
+          voicePulseTimer = setTimeout(() => voiceViz.classList.remove("viz-voice-pulse"), 900);
+        }
+      });
+    });
+
+    function updateRoomSlider() {
+      roomTrack.style.transform = "translateX(-" + roomIndex * 100 + "%)";
+      roomTabRail.style.setProperty("--tab-i", String(roomIndex));
+      roomTabs.forEach((tab, idx) => {
+        const on = idx === roomIndex;
+        tab.classList.toggle("active", on);
+        tab.setAttribute("aria-selected", on ? "true" : "false");
+      });
+    }
+
+    roomPrev.addEventListener("click", () => {
+      roomIndex = (roomIndex - 1 + roomTabs.length) % roomTabs.length;
+      updateRoomSlider();
+      playOptionSwitchSound("room", roomIndex);
+    });
+
+    roomNext.addEventListener("click", () => {
+      roomIndex = (roomIndex + 1) % roomTabs.length;
+      updateRoomSlider();
+      playOptionSwitchSound("room", roomIndex);
+    });
+
+    roomTabs.forEach((tab, idx) => {
+      tab.addEventListener("click", () => {
+        if (idx === roomIndex) {
+          return;
+        }
+        roomIndex = idx;
+        updateRoomSlider();
+        playOptionSwitchSound("room", roomIndex);
+      });
+    });
+
+    function flightRoomTitleFromSlug(slug) {
+      if (slug == null || String(slug).trim() === "") {
+        return "Room";
+      }
+      var s = String(slug);
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    }
+
+    function runBannerHouseFlight(visual, roomSlug) {
+      return new Promise(function (resolve) {
+        var source = document.getElementById("banner-morph-house");
+        if (!source) {
+          resolve();
+          return;
+        }
+        var rect = source.getBoundingClientRect();
+        if (rect.width < 4 || rect.height < 4) {
+          resolve();
+          return;
+        }
+
+        var vw = window.innerWidth;
+        var vh = window.innerHeight;
+
+        var dashEl = document.querySelector("main.dashboard");
+        var boardRect = dashEl
+          ? dashEl.getBoundingClientRect()
+          : { left: 0, top: 0, width: vw, height: vh };
+        var dashInset = vw < 520 ? Math.max(10, vw * 0.035) : 30;
+        var alignLeftX = boardRect.left + dashInset;
+        var startCy = boardRect.top + boardRect.height / 2;
+
+        var slide = visual && visual.closest(".room-slide");
+        var titleEl = visual && visual.querySelector(".room-meta h3");
+        var labelText = titleEl ? titleEl.textContent.trim() : "";
+        if (!labelText) {
+          labelText = flightRoomTitleFromSlug(roomSlug || (slide && slide.dataset.room));
+        }
+
+        var overlay = document.createElement("div");
+        overlay.className = "house-flight-overlay";
+        overlay.setAttribute("aria-hidden", "true");
+
+        var wrap = document.createElement("div");
+        wrap.className = "house-flight-wrap";
+
+        var inner = document.createElement("div");
+        inner.className = "topbar-house house-flight-inner";
+        inner.style.width = rect.width + "px";
+        inner.style.height = rect.height + "px";
+        inner.style.minWidth = rect.width + "px";
+        inner.style.minHeight = rect.height + "px";
+
+        var scene = document.createElement("div");
+        scene.className = "house-flight-scene";
+
+        var glow = document.createElement("div");
+        glow.className = "house-flight-glow";
+        glow.setAttribute("aria-hidden", "true");
+
+        var scaleEl = document.createElement("div");
+        scaleEl.className = "house-flight-scale";
+        var scaleLocal = rect.width / 148;
+        scaleEl.style.transform = "scale(" + scaleLocal + ")";
+        scaleEl.style.transformOrigin = "50% 0%";
+
+        var clone = source.cloneNode(true);
+        clone.removeAttribute("id");
+        clone.classList.remove("morph-house--banner");
+        clone.classList.add("morph-house--flight", "morph-house--flight-open");
+
+        scene.appendChild(glow);
+        scaleEl.appendChild(clone);
+        scene.appendChild(scaleEl);
+        inner.appendChild(scene);
+
+        wrap.classList.add("house-flight-wrap--with-label");
+
+        var houseSlot = document.createElement("div");
+        houseSlot.className = "house-flight-house-slot";
+        houseSlot.appendChild(inner);
+
+        var plainLabel = document.createElement("p");
+        plainLabel.className = "house-flight-plain-label";
+        plainLabel.textContent = labelText;
+
+        wrap.style.left = alignLeftX + "px";
+        wrap.appendChild(houseSlot);
+        wrap.appendChild(plainLabel);
+        overlay.appendChild(wrap);
+        document.body.appendChild(overlay);
+
+        var blockH = wrap.getBoundingClientRect().height || rect.height;
+        var paddedTop = startCy - blockH / 2;
+        if (paddedTop < 10) paddedTop = 10;
+        if (paddedTop + blockH > vh - 10) paddedTop = Math.max(10, vh - blockH - 10);
+        wrap.style.top = paddedTop + "px";
+
+        source.style.opacity = "0";
+        source.style.transition = "opacity 0.4s ease";
+
+        var targetW = Math.min(320, vw * 0.38);
+        var s = Math.max(1.04, targetW / rect.width);
+        var dx = 0;
+        var dy = 0;
+
+        function cleanup() {
+          source.style.opacity = "";
+          source.style.transition = "";
+          if (overlay.parentNode) {
+            overlay.parentNode.removeChild(overlay);
+          }
+          resolve();
+        }
+
+        requestAnimationFrame(function () {
+          var anim = wrap.animate(
+            [
+              { transform: "translate(0px, 0px) scale(1)", opacity: 1 },
+              { transform: "translate(" + dx + "px, " + dy + "px) scale(" + s + ")", opacity: 1 }
+            ],
+            {
+              duration: 1800,
+              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+              fill: "forwards"
+            }
+          );
+          if (anim.finished) {
+            anim.finished.then(cleanup).catch(cleanup);
+          } else {
+            anim.onfinish = cleanup;
+          }
+        });
+      });
+    }
+
+    function navigateToRoom(room, visual) {
+      const img = visual && visual.querySelector(".room-photo");
+      const photoSrc = img && img.getAttribute("src");
+      const photoAlt = img && img.getAttribute("alt");
+      let photoQuery = "";
+      if (photoSrc) {
+        photoQuery += "&photo=" + encodeURIComponent(photoSrc);
+      }
+      if (photoAlt) {
+        photoQuery += "&photoAlt=" + encodeURIComponent(photoAlt);
+      }
+      const url =
+        "room.html?room=" +
+        encodeURIComponent(room) +
+        "&edition=" +
+        encodeURIComponent(roomEdition) +
+        photoQuery;
+
+      function performNavigate() {
+        document.querySelectorAll(".room-photo").forEach(function (el) {
+          el.style.viewTransitionName = "";
+        });
+        if (img) {
+          img.style.viewTransitionName = "room-hero";
+        }
+        try {
+          if (document.startViewTransition) {
+            document.startViewTransition(function () {
+              window.location.href = url;
+            });
+            return;
+          }
+        } catch (e) {
+          /* fall through */
+        }
+        window.location.href = url;
+      }
+
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        performNavigate();
+        return;
+      }
+
+      runBannerHouseFlight(visual, room).then(performNavigate).catch(performNavigate);
+    }
+
+    document.querySelectorAll(".room-slide .room-visual").forEach((visual) => {
+      const room = visual.closest(".room-slide").dataset.room;
+      visual.addEventListener("click", () => {
+        navigateToRoom(room, visual);
+      });
+      visual.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          navigateToRoom(room, visual);
+        }
+      });
+    });
+
+    const sceneVizEl = document.getElementById("scene-viz");
+
+    function triggerDeckVizAnimation() {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        return;
+      }
+      if (sceneVizEl && sceneVizEl._deckAnimTimer) {
+        window.clearTimeout(sceneVizEl._deckAnimTimer);
+        sceneVizEl._deckAnimTimer = undefined;
+      }
+      if (sceneVizEl) {
+        sceneVizEl.classList.remove("deck-viz--animate");
+      }
+      deckPanes.forEach(function (pane) {
+        const viz = pane.querySelector(".deck-viz");
+        const body = pane.querySelector(".dropdown-body");
+        if (viz && viz._deckAnimTimer) {
+          window.clearTimeout(viz._deckAnimTimer);
+          viz._deckAnimTimer = undefined;
+        }
+        if (viz) {
+          viz.classList.remove("deck-viz--animate");
+        }
+        if (body) {
+          body.classList.remove("dropdown-body--animate");
+        }
+      });
+      const activePane = deckPanes[deckIndex];
+      let activeViz = activePane && activePane.querySelector(".deck-viz");
+      if (deckIndex === 0 && sceneVizEl) {
+        activeViz = sceneVizEl;
+      }
+      const activeBody = activePane && activePane.querySelector(".dropdown-body");
+      if (!activeViz) {
+        return;
+      }
+      window.requestAnimationFrame(function () {
+        void activeViz.offsetWidth;
+        if (activeBody) {
+          void activeBody.offsetWidth;
+          activeBody.classList.add("dropdown-body--animate");
+        }
+        activeViz.classList.add("deck-viz--animate");
+        activeViz._deckAnimTimer = window.setTimeout(function () {
+          activeViz.classList.remove("deck-viz--animate");
+          if (activeBody) {
+            activeBody.classList.remove("dropdown-body--animate");
+          }
+          activeViz._deckAnimTimer = undefined;
+        }, 1550);
+      });
+    }
+
+    function updateDeck() {
+      hideDeckHoverPreview();
+      document.querySelectorAll(".deck-bookmark-group").forEach(function (el) {
+        const forIdx = el.getAttribute("data-deck-bookmarks-for");
+        const on = forIdx !== null && Number(forIdx) === deckIndex;
+        el.hidden = !on;
+      });
+      deckTabRail.style.setProperty("--deck-i", String(deckIndex));
+      deckTabs.forEach((tab, i) => {
+        const on = i === deckIndex;
+        tab.classList.toggle("active", on);
+        tab.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      deckPanes.forEach((pane, i) => {
+        const on = i === deckIndex;
+        pane.classList.toggle("is-active", on);
+        pane.setAttribute("aria-hidden", on ? "false" : "true");
+      });
+      triggerDeckVizAnimation();
+    }
+
+    function setCommandDeckDrawerOpen(open) {
+      if (!sliderDeckStack || !deckDrawerToggle || !commandDeckDrawer) {
+        return;
+      }
+      sliderDeckStack.classList.toggle("is-deck-open", open);
+      deckDrawerToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      commandDeckDrawer.setAttribute("aria-hidden", open ? "false" : "true");
+      commandDeckDrawer.inert = !open;
+      if (open) {
+        window.requestAnimationFrame(function () {
+          triggerDeckVizAnimation();
+        });
+      }
+    }
+
+    if (deckDrawerToggle && sliderDeckStack && commandDeckDrawer) {
+      commandDeckDrawer.inert = true;
+      deckDrawerToggle.addEventListener("click", function () {
+        const nextOpen = !sliderDeckStack.classList.contains("is-deck-open");
+        setCommandDeckDrawerOpen(nextOpen);
+      });
+    }
+
+    function syncHabitatMenuFromDom() {
+      if (!habitatMenu || !habitatMenuToggle || !habitatMenuPanel) {
+        return;
+      }
+      const open = habitatMenu.classList.contains("is-open");
+      habitatMenuToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      habitatMenuPanel.setAttribute("aria-hidden", open ? "false" : "true");
+      habitatMenuPanel.inert = !open;
+    }
+
+    if (habitatMenuToggle && habitatMenu && habitatMenuPanel) {
+      syncHabitatMenuFromDom();
+      habitatMenuToggle.addEventListener("click", function () {
+        habitatMenu.classList.toggle("is-open");
+        syncHabitatMenuFromDom();
+      });
+    }
+
+    deckTabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => {
+        if (i === deckIndex) {
+          return;
+        }
+        deckIndex = i;
+        updateDeck();
+        playOptionSwitchSound("deck", deckIndex);
+      });
+    });
+
+    updateDeck();
+
+    setInterval(() => {
+      roomIndex = (roomIndex + 1) % roomTabs.length;
+      updateRoomSlider();
+    }, 7000);
+
+    setInterval(() => {
+      const anomaly = Math.random() < 0.18;
+      if (anomaly) {
+        anomalyText.textContent = "Unidentified motion near perimeter gate";
+        riskLevel.textContent = "Medium";
+        riskLevel.style.color = "#ffcf70";
+        if (securityViz) {
+          securityViz.classList.add("viz-alert");
+        }
+      } else {
+        anomalyText.textContent = "No unusual patterns";
+        riskLevel.textContent = "Low";
+        riskLevel.style.color = "#5affac";
+        if (securityViz) {
+          securityViz.classList.remove("viz-alert");
+        }
+      }
+    }, 5000);
+  </script>
+</body>
+</html>
